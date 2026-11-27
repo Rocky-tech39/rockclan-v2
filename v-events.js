@@ -1,8 +1,14 @@
-import { esc, C } from './util.js?v=20261113a';
+import { esc, C } from './util.js?v=20261127a';
 
 // 클랜 이벤트 모음 — 각 행사 페이지로 연결 (라이벌 끝장전만 ELO 반영)
 const BASE = 'https://rocky-tech39.github.io/rock-summer-league/';
 export const EVENTS = [
+  {
+    key: 'senkeon', title: 'Rock 생컨 리그', en: '2 vs 2 · 생산 + 컨트롤', emoji: '🎮', url: BASE + 'senkeon.html', status: 'soon',
+    desc: '2인 1팀 8강 토너먼트. 고티어·저티어 생산을 번갈아 겨루고, 총상금 98,000원(Pang님 후원 50,000원 포함).',
+    points: ['8팀 16명 · 8강~4강 3판 2선승, 결승·3/4위전 5판 3선승', '우승 70,000원 · 준우승 20,000원 · 3위 8,000원', '경기 일정·결과 실시간 대진표'],
+    elo: false, grad: 'linear-gradient(135deg,#0f5aa6,#2fb38a)'
+  },
   {
     key: 'rival', title: '라이벌 끝장전', en: 'RIVAL FINAL', emoji: '⚔️', url: BASE + 'rival.html', status: 'live',
     desc: '프로리그에서 팽팽했던 맞수끼리 7판을 전부 붙는 끝장전. 클랜원 투표로 대진을 정하고 A조 vs B조 라운드별로 진행 중.',
