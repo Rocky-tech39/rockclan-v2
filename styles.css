@@ -414,3 +414,4 @@ a.newtile:hover{border-color:var(--acc);box-shadow:0 4px 14px rgba(47,91,234,.12
 .evp .m{font-size:22px;line-height:1.1}.evp .r{font-size:11px;font-weight:800;color:var(--mute,#6b7385)}
 .evp b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.evp small{font-size:11px;color:var(--mute,#6b7385)}
 .evp.p1{background:linear-gradient(180deg,#fff6d6,#fff);border-color:#f0c84a}
+.pairbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:9px 12px;background:var(--infobg);border:1px solid var(--infoline);border-radius:10px}

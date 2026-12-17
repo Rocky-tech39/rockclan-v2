@@ -1,7 +1,7 @@
-import { esc, fmtD, timeAgo, todayKST, expected, C } from './util.js?v=20261127a';
-import { store, isDemo } from './store.js?v=20261127a';
-import { isConfirmed } from './data.js?v=20261127a';
-import { soloOdds } from './rating.js?v=20261127a';
+import { esc, fmtD, timeAgo, todayKST, expected, C } from './util.js?v=20261217a';
+import { store, isDemo } from './store.js?v=20261217a';
+import { isConfirmed } from './data.js?v=20261217a';
+import { soloOdds } from './rating.js?v=20261217a';
 
 let draft = null;
 let focusTeam = null;
@@ -20,7 +20,22 @@ function fitSet(d, s) {
     s.type = 'solo'; s.p1 = ''; s.p2 = ''; delete s.t1; delete s.t2;
   }
 }
-const newDraft = () => ({ kind: 'pro', date: todayKST(), t1: [], t2: [], sets: [], confirmer: '' });
+const newDraft = () => ({ kind: 'pro', date: todayKST(), t1: [], t2: [], sets: [], confirmer: '', autoPair: true });
+
+// 프로리그: 팀1·팀2에 넣은 순서대로 개인전 세트 짝짓기 (1번 vs 1번, 2번 vs 2번 …)
+// 같은 짝이 이미 있으면 맵·승패·에결 그대로 유지, 팀전 세트는 뒤에 그대로 둠
+function pairUp(d, defMap) {
+  const n = Math.min(d.t1.length, d.t2.length);
+  if (!n) return;
+  const solo = d.sets.filter(s => s.type === 'solo'), others = d.sets.filter(s => s.type !== 'solo');
+  const made = [];
+  for (let k = 0; k < n; k++) {
+    const p1 = d.t1[k], p2 = d.t2[k];
+    const same = solo.find(s => s.p1 === p1 && s.p2 === p2 && !made.includes(s));
+    made.push(same || { type: 'solo', map: (solo[k] && solo[k].map) || defMap, p1, p2, side: 0 });
+  }
+  d.sets = [...made, ...others];
+}
 
 export async function render(app, el, p) {
   if (!draft) draft = newDraft();
@@ -122,6 +137,7 @@ function renderForm(app, box) {
   const R = id => eng.R.get(id) ?? 1000;
   if (d.kind === 'solo') { d.t1 = d.t1.slice(0, 1); d.t2 = d.t2.slice(0, 1); if (!d.sets.length) d.sets = [{ type: 'solo', map: maps[0], p1: '', p2: '', side: 0 }]; d.sets = d.sets.slice(0, 1); d.sets[0].p1 = d.t1[0] || ''; d.sets[0].p2 = d.t2[0] || ''; }
   if (d.kind === 'team') { if (!d.sets.length) d.sets = [{ type: 'team', map: teamMaps[0], side: 0 }]; d.sets = d.sets.slice(0, 1); d.sets[0].type = 'team'; d.sets[0].t1 = d.t1; d.sets[0].t2 = d.t2; }
+  if (d.kind === 'pro' && d.autoPair === true) pairUp(d, maps[0]);
   if (d.kind === 'pro' && !d.sets.length) d.sets = [{ type: 'solo', map: maps[0], p1: '', p2: '', side: 0 }];
 
   const chips = (team) => {
@@ -167,6 +183,9 @@ function renderForm(app, box) {
     <div class="row" style="margin-bottom:14px"><div class="seg">${[['pro', '프로리그'], ['solo', '개인전'], ['team', '팀전']].map(([k, l]) => `<button type="button" data-kind="${k}" class="${d.kind === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <label class="row small mute">날짜 <input type="date" class="fld" id="fDate" value="${d.date}" max="${todayKST()}"></label></div>
     <div class="grid2" style="gap:12px"><div><div class="small mute" style="margin-bottom:6px">${d.kind === 'solo' ? '선수 1' : '팀 1'}</div>${chips(1)}</div><div><div class="small mute" style="margin-bottom:6px">${d.kind === 'solo' ? '선수 2' : '팀 2'}</div>${chips(2)}</div></div>
+    ${d.kind === 'pro' ? `<div class="pairbar">${d.autoPair === true
+      ? `<span class="tag ok">자동 짝짓기 켜짐</span><span class="small mute">팀1·팀2에 넣은 <b>순서대로</b> 개인전 세트가 만들어져요 (1번 vs 1번, 2번 vs 2번 …). 승패만 눌러 주세요.</span>`
+      : `<span class="tag mute">자동 짝짓기 꺼짐</span><span class="small mute">세트 선수를 직접 바꿔서 자동 짝짓기를 멈췄어요.</span><button type="button" class="btn small" data-repair>⇄ 넣은 순서대로 다시 짝짓기</button>`}</div>` : ''}
     <div style="margin-top:14px">${d.sets.map(setRow).join('')}</div>
     ${aceHint ? `<div class="note" style="margin-top:8px">${pw1}:${pw2} 다음 마지막 세트예요. 에이스 결정전이면 ${d.sets.length}세트의 <b>에결</b> 버튼을 눌러 주세요.</div>` : ''}
     ${d.kind === 'pro' ? `<div class="row" style="margin-top:8px"><button class="btn" data-addset="solo">+ 개인전 세트</button><button class="btn" data-addset="team">+ 팀전 세트</button></div>` : ''}
@@ -212,7 +231,8 @@ function renderForm(app, box) {
   if (focusTeam) { const fi = box.querySelector(`[data-add="${focusTeam}"]`); focusTeam = null; if (fi) fi.focus(); }
   box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const [t, id] = b.dataset.rm.split('|'); d['t' + t] = d['t' + t].filter(x => x !== id); d.sets.forEach(s => { if (s.p1 === id) s.p1 = ''; if (s.p2 === id) s.p2 = ''; if (s.t1) s.t1 = s.t1.filter(x => x !== id); if (s.t2) s.t2 = s.t2.filter(x => x !== id); }); rerender(); });
   box.querySelectorAll('[data-map]').forEach(s => s.onchange = () => { const st = d.sets[+s.dataset.map]; st.map = s.value; if (d.kind !== 'solo') fitSet(d, st); rerender(); });
-  box.querySelectorAll('[data-sp]').forEach(s => s.onchange = () => { const [i, k] = s.dataset.sp.split('|'); d.sets[+i][k] = s.value; rerender(); });
+  box.querySelectorAll('[data-sp]').forEach(s => s.onchange = () => { const [i, k] = s.dataset.sp.split('|'); d.sets[+i][k] = s.value; d.autoPair = false; rerender(); });
+  const rp = box.querySelector('[data-repair]'); if (rp) rp.onclick = () => { d.autoPair = true; rerender(); };
   box.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => {
     const [i, k, id] = b.dataset.tt.split('|'); const st = d.sets[+i]; const arr = st[k] || []; const n = teamSize(st.map);
     if (arr.includes(id)) st[k] = arr.filter(x => x !== id);
@@ -222,7 +242,7 @@ function renderForm(app, box) {
   });
   box.querySelectorAll('[data-ace]').forEach(b => b.onclick = () => { const i = +b.dataset.ace, on = !d.sets[i].ace; d.sets.forEach(s => { s.ace = false; }); d.sets[i].ace = on; rerender(); });
   box.querySelectorAll('[data-win]').forEach(b => b.onclick = () => { const [i, side] = b.dataset.win.split('|'); d.sets[+i].side = +side; rerender(); });
-  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { d.sets.splice(+b.dataset.del, 1); rerender(); });
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (d.sets[+b.dataset.del].type === 'solo') d.autoPair = false; d.sets.splice(+b.dataset.del, 1); rerender(); });
   box.querySelectorAll('[data-addset]').forEach(b => b.onclick = () => { const t = b.dataset.addset; const st = t === 'solo' ? { type: 'solo', map: maps[0], p1: '', p2: '', side: 0 } : { type: 'team', map: teamMaps.find(m => teamSize(m) === Math.min(d.t1.length, d.t2.length)) || teamMaps[0], t1: [], t2: [], side: 0 }; if (t === 'team') fitSet(d, st); d.sets.push(st); rerender(); });
   box.querySelector('#fConf').onchange = e => { d.confirmer = e.target.value; };
   box.querySelector('#fGo').onclick = async () => {

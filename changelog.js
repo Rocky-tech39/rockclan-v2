@@ -2,6 +2,10 @@
 // type: new(새 기능) / improve(개선) / fix(수정)
 // posts: 반영한 의견 게시판 글 id → 게시판에서 해당 글에 "반영완료" 표시
 export const CHANGELOG = [
+  { date: '2026-12-17', items: [
+    { type: 'new', text: '결과 제출(프로리그): 팀1·팀2에 넣은 순서대로 개인전 세트 자동 짝짓기 (1번 vs 1번, 2번 vs 2번 …) — 승패만 누르면 끝', by: 'MiSTY', posts: ['2e391c36-3102-44f5-8e60-2cdd9d37c601'] },
+    { type: 'fix', text: 'Glory 선수 말소 — 선수 목록·랭킹·입력 목록에서 제외 (지난 경기 기록은 그대로)', by: 'Veeny', posts: ['8bf243dc-e2e6-40f4-9117-8b5773a2f221'] }
+  ] },
   { date: '2026-11-27', items: [
     { type: 'new', text: '클랜 이벤트에 Rock 생컨 리그 추가 — 2:2 8강 토너먼트 대진표·일정·상금(Pang님 후원 50,000원) 페이지' }
   ] },
