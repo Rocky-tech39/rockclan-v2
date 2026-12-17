@@ -423,3 +423,5 @@ a.newtile:hover{border-color:var(--acc);box-shadow:0 4px 14px rgba(47,91,234,.12
 .pchip.drop-before{box-shadow:-5px 0 0 -1px var(--acc)}
 .pzone.drop-end{border-color:var(--acc)!important;box-shadow:0 0 0 3px var(--accbg)}
 .pghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 8px 20px rgba(16,24,40,.25);border-color:var(--acc)!important}
+.copybar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px;padding:8px 12px;background:var(--warnbg);border:1px solid var(--warnline);border-radius:10px}
+.copybar .fld{min-height:36px;padding:5px 8px;max-width:100%;flex:0 1 420px}

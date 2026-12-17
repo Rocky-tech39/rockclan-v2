@@ -1,7 +1,7 @@
-import { esc, fmtD, timeAgo, todayKST, expected, C } from './util.js?v=20261217b';
-import { store, isDemo } from './store.js?v=20261217b';
-import { isConfirmed } from './data.js?v=20261217b';
-import { soloOdds } from './rating.js?v=20261217b';
+import { esc, fmtD, timeAgo, todayKST, expected, C } from './util.js?v=20261217c';
+import { store, isDemo } from './store.js?v=20261217c';
+import { isConfirmed } from './data.js?v=20261217c';
+import { soloOdds } from './rating.js?v=20261217c';
 
 let draft = null;
 let focusTeam = null;
@@ -127,6 +127,21 @@ export async function render(app, el, p) {
   renderForm(app, el.querySelector('#newForm'));
 }
 
+// 최근 프로리그(제출 대기·확정·공식) — "직전 경기 멤버 불러오기"용
+// 팀 순서는 그 경기 개인전 세트 순서대로 (그래야 짝짓기가 그대로 재현됨)
+function recentPros(app) {
+  const ord = (roster, sets, k) => { const o = []; sets.forEach(x => { const p = x[k]; if (p && roster.includes(p) && !o.includes(p)) o.push(p); }); roster.forEach(p => { if (!o.includes(p)) o.push(p); }); return o; };
+  const out = [], seen = new Set();
+  const push = (date, t1, t2, sets, at) => {
+    const key = date + '|' + [...t1].sort() + '|' + [...t2].sort(); if (seen.has(key) || !t1.length || !t2.length) return; seen.add(key);
+    out.push({ date, at: at || '', t1: ord(t1, sets, 'p1'), t2: ord(t2, sets, 'p2') });
+  };
+  (app.allSubs || []).filter(x => x.kind === 'pro' && Array.isArray(x.sets) && x.status !== 'canceled' && x.status !== 'disputed')
+    .forEach(x => push(x.match_date, x.team1 || [], x.team2 || [], x.sets, x.created_at));
+  (app.matches || []).filter(m => m.kind === 'pro' && m.src !== 'submitted').forEach(m => push(m.date, m.t1, m.t2, m.sets.filter(x => x.kind === 'solo').map(x => ({ p1: x.p1, p2: x.p2 })), ''));
+  return out.sort((a, b) => b.date.localeCompare(a.date) || b.at.localeCompare(a.at)).slice(0, 12);
+}
+
 function renderForm(app, box) {
   const d = draft;
   const ids = [...app.players.keys()].filter(x => !C.HIDE_IDS.includes(x)).sort((a, b) => a.localeCompare(b));
@@ -182,6 +197,7 @@ function renderForm(app, box) {
   box.innerHTML = `<h2>새 결과 입력</h2>
     <div class="row" style="margin-bottom:14px"><div class="seg">${[['pro', '프로리그'], ['solo', '개인전'], ['team', '팀전']].map(([k, l]) => `<button type="button" data-kind="${k}" class="${d.kind === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <label class="row small mute">날짜 <input type="date" class="fld" id="fDate" value="${d.date}" max="${todayKST()}"></label></div>
+    ${d.kind === 'pro' ? (() => { const rp = recentPros(app); return rp.length ? `<div class="copybar"><span class="small" style="font-weight:600">🔁 묻고 더블?</span><select class="fld" id="fCopy" aria-label="최근 프로리그 멤버 불러오기"><option value="">최근 프로리그 멤버 불러오기…</option>${rp.map((x, i) => `<option value="${i}">${fmtD(x.date)} · ${esc(x.t1.join('·'))} vs ${esc(x.t2.join('·'))}</option>`).join('')}</select><span class="small mute">고르면 두 팀 멤버와 순서를 그대로 가져와요. 추가·삭제·드래그로 고친 뒤 승패만 누르면 끝.</span></div>` : ''; })() : ''}
     <div class="grid2" style="gap:12px"><div><div class="small mute" style="margin-bottom:6px">${d.kind === 'solo' ? '선수 1' : '팀 1'}</div>${chips(1)}</div><div><div class="small mute" style="margin-bottom:6px">${d.kind === 'solo' ? '선수 2' : '팀 2'}</div>${chips(2)}</div></div>
     ${d.kind === 'pro' ? `<div class="pairbar">${d.autoPair === true
       ? `<span class="tag ok">자동 짝짓기 켜짐</span><span class="small mute">팀1·팀2에 넣은 <b>순서대로</b> 개인전 세트가 만들어져요 (1번 vs 1번, 2번 vs 2번 …). 선수 칩을 <b>끌어서</b> 순서를 바꿀 수 있어요. 승패만 눌러 주세요.</span>`
@@ -281,6 +297,8 @@ function renderForm(app, box) {
   box.querySelectorAll('[data-win]').forEach(b => b.onclick = () => { const [i, side] = b.dataset.win.split('|'); d.sets[+i].side = +side; rerender(); });
   box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (d.sets[+b.dataset.del].type === 'solo') d.autoPair = false; d.sets.splice(+b.dataset.del, 1); rerender(); });
   box.querySelectorAll('[data-addset]').forEach(b => b.onclick = () => { const t = b.dataset.addset; const st = t === 'solo' ? { type: 'solo', map: maps[0], p1: '', p2: '', side: 0 } : { type: 'team', map: teamMaps.find(m => teamSize(m) === Math.min(d.t1.length, d.t2.length)) || teamMaps[0], t1: [], t2: [], side: 0 }; if (t === 'team') fitSet(d, st); d.sets.push(st); rerender(); });
+  const cp = box.querySelector('#fCopy');
+  if (cp) cp.onchange = () => { const x = recentPros(app)[+cp.value]; if (!x) return; d.t1 = x.t1.slice(0, 8); d.t2 = x.t2.slice(0, 8); d.sets = []; d.autoPair = true; d.confirmer = ''; rerender(); app.toast(`${fmtD(x.date)} 경기 멤버를 불러왔어요`); };
   box.querySelector('#fConf').onchange = e => { d.confirmer = e.target.value; };
   box.querySelector('#fGo').onclick = async () => {
     const btn = box.querySelector('#fGo'); btn.disabled = true;

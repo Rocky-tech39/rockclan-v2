@@ -1,4 +1,4 @@
-import { C, TIERS, expected, esc } from './util.js?v=20261217b';
+import { C, TIERS, expected, esc } from './util.js?v=20261217c';
 
 export function render(app, el) {
   const P = C.V2;
