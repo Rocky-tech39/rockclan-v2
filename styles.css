@@ -415,3 +415,11 @@ a.newtile:hover{border-color:var(--acc);box-shadow:0 4px 14px rgba(47,91,234,.12
 .evp b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.evp small{font-size:11px;color:var(--mute,#6b7385)}
 .evp.p1{background:linear-gradient(180deg,#fff6d6,#fff);border-color:#f0c84a}
 .pairbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:9px 12px;background:var(--infobg);border:1px solid var(--infoline);border-radius:10px}
+.pchip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:#fff}
+.pchip .ord{font:700 11px var(--num);color:#fff;background:var(--acc);border-radius:999px;min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center}
+.pchip .px{border:0;background:var(--card2);border-radius:999px;width:22px;height:22px;font-size:11px;cursor:pointer;color:var(--mute);padding:0}
+.pchip .px:hover{background:#FDE4DC;color:#C2410C}
+.pchip.pdragging{opacity:.3}
+.pchip.drop-before{box-shadow:-5px 0 0 -1px var(--acc)}
+.pzone.drop-end{border-color:var(--acc)!important;box-shadow:0 0 0 3px var(--accbg)}
+.pghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 8px 20px rgba(16,24,40,.25);border-color:var(--acc)!important}

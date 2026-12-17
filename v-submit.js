@@ -1,7 +1,7 @@
-import { esc, fmtD, timeAgo, todayKST, expected, C } from './util.js?v=20261217a';
-import { store, isDemo } from './store.js?v=20261217a';
-import { isConfirmed } from './data.js?v=20261217a';
-import { soloOdds } from './rating.js?v=20261217a';
+import { esc, fmtD, timeAgo, todayKST, expected, C } from './util.js?v=20261217b';
+import { store, isDemo } from './store.js?v=20261217b';
+import { isConfirmed } from './data.js?v=20261217b';
+import { soloOdds } from './rating.js?v=20261217b';
 
 let draft = null;
 let focusTeam = null;
@@ -143,8 +143,8 @@ function renderForm(app, box) {
   const chips = (team) => {
     const arr = d['t' + team];
     const max = d.kind === 'solo' ? 1 : d.kind === 'team' ? 4 : 8; // 프로리그는 팀당 최대 8명
-    return `<div class="row" style="background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:6px;min-height:46px;gap:6px">
-      ${arr.map(x => `<button class="chip" data-rm="${team}|${esc(x)}" title="빼기">${esc(x)} ✕</button>`).join('')}
+    return `<div class="row pzone" data-zone="${team}" style="background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:6px;min-height:46px;gap:6px">
+      ${arr.map((x, i) => `<span class="chip pchip" data-pc="${team}|${i}" title="끌어서 순서·팀 바꾸기">${d.kind === 'pro' ? `<span class="ord">${i + 1}</span>` : ''}<span class="pn">${esc(x)}</span><button type="button" class="px" data-rm="${team}|${esc(x)}" aria-label="${esc(x)} 빼기">✕</button></span>`).join('')}
       ${arr.length < max ? `<div class="psearch"><input class="fld" data-add="${team}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="+ 선수 이름 입력 (예: Ve)" aria-label="팀 ${team} 선수 검색해서 추가"><div class="psug" data-sug="${team}" hidden></div></div>` : ''}
     </div>`;
   };
@@ -184,7 +184,7 @@ function renderForm(app, box) {
       <label class="row small mute">날짜 <input type="date" class="fld" id="fDate" value="${d.date}" max="${todayKST()}"></label></div>
     <div class="grid2" style="gap:12px"><div><div class="small mute" style="margin-bottom:6px">${d.kind === 'solo' ? '선수 1' : '팀 1'}</div>${chips(1)}</div><div><div class="small mute" style="margin-bottom:6px">${d.kind === 'solo' ? '선수 2' : '팀 2'}</div>${chips(2)}</div></div>
     ${d.kind === 'pro' ? `<div class="pairbar">${d.autoPair === true
-      ? `<span class="tag ok">자동 짝짓기 켜짐</span><span class="small mute">팀1·팀2에 넣은 <b>순서대로</b> 개인전 세트가 만들어져요 (1번 vs 1번, 2번 vs 2번 …). 승패만 눌러 주세요.</span>`
+      ? `<span class="tag ok">자동 짝짓기 켜짐</span><span class="small mute">팀1·팀2에 넣은 <b>순서대로</b> 개인전 세트가 만들어져요 (1번 vs 1번, 2번 vs 2번 …). 선수 칩을 <b>끌어서</b> 순서를 바꿀 수 있어요. 승패만 눌러 주세요.</span>`
       : `<span class="tag mute">자동 짝짓기 꺼짐</span><span class="small mute">세트 선수를 직접 바꿔서 자동 짝짓기를 멈췄어요.</span><button type="button" class="btn small" data-repair>⇄ 넣은 순서대로 다시 짝짓기</button>`}</div>` : ''}
     <div style="margin-top:14px">${d.sets.map(setRow).join('')}</div>
     ${aceHint ? `<div class="note" style="margin-top:8px">${pw1}:${pw2} 다음 마지막 세트예요. 에이스 결정전이면 ${d.sets.length}세트의 <b>에결</b> 버튼을 눌러 주세요.</div>` : ''}
@@ -201,6 +201,43 @@ function renderForm(app, box) {
   const rerender = () => renderForm(app, box);
   box.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { const k = b.dataset.kind; draft = { ...newDraft(), kind: k, date: d.date, t1: d.t1.slice(0, k === 'solo' ? 1 : k === 'team' ? 4 : 8), t2: d.t2.slice(0, k === 'solo' ? 1 : k === 'team' ? 4 : 8) }; rerender(); });
   box.querySelector('#fDate').onchange = e => { d.date = e.target.value; rerender(); };
+  // 선수 칩 드래그앤드롭: 같은 팀 안에서 순서 바꾸기 + 다른 팀으로 옮기기 (마우스·터치 모두)
+  box.querySelectorAll('.pchip').forEach(ch => ch.onpointerdown = e => {
+    if (e.target.closest('[data-rm]') || e.button > 0) return;
+    const [t0, i0s] = ch.dataset.pc.split('|'), i0 = +i0s, sx = e.clientX, sy = e.clientY;
+    let drag = false, ghost = null, target = null;
+    const clear = () => box.querySelectorAll('.drop-before,.drop-end').forEach(x => x.classList.remove('drop-before', 'drop-end'));
+    const move = ev => {
+      if (!drag) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+        drag = true; ghost = ch.cloneNode(true); ghost.classList.add('pghost'); document.body.appendChild(ghost); ch.classList.add('pdragging');
+      }
+      ev.preventDefault();
+      ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+      clear(); target = null;
+      const el = document.elementFromPoint(ev.clientX, ev.clientY), zone = el && el.closest('[data-zone]');
+      if (!zone || !box.contains(zone)) return;
+      const t = zone.dataset.zone, list = [...zone.querySelectorAll('.pchip')].filter(c => c !== ch);
+      let before = list.find(c => { const r = c.getBoundingClientRect(); return ev.clientY < r.top || (ev.clientY <= r.bottom && ev.clientX < r.left + r.width / 2); });
+      if (before) { before.classList.add('drop-before'); target = { t, idx: +before.dataset.pc.split('|')[1] }; }
+      else { zone.classList.add('drop-end'); target = { t, idx: d['t' + t].length }; }
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      if (!drag) return;
+      ghost.remove(); ch.classList.remove('pdragging'); clear();
+      if (!target) return;
+      const id = d['t' + t0][i0], max = d.kind === 'solo' ? 1 : d.kind === 'team' ? 4 : 8;
+      if (target.t !== t0 && d['t' + target.t].length >= max) return app.toast(`팀 ${target.t}이 가득 찼어요 (최대 ${max}명)`);
+      d['t' + t0].splice(i0, 1);
+      let idx = target.idx; if (target.t === t0 && idx > i0) idx--;
+      d['t' + target.t].splice(idx, 0, id);
+      if (target.t !== t0) d.sets.forEach(s => { if (s.p1 === id || s.p2 === id) { s.p1 = s.p1 === id ? '' : s.p1; s.p2 = s.p2 === id ? '' : s.p2; } if (s.t1) s.t1 = s.t1.filter(x => x !== id); if (s.t2) s.t2 = s.t2.filter(x => x !== id); });
+      if (d.kind === 'pro') d.autoPair = true; // 순서를 바꿨으니 바뀐 순서대로 다시 짝짓기
+      rerender();
+    };
+    window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  });
   box.querySelectorAll('[data-add]').forEach(inp => {
     const team = inp.dataset.add, sug = box.querySelector(`[data-sug="${team}"]`);
     const pool = () => ids.filter(x => !d.t1.includes(x) && !d.t2.includes(x));
