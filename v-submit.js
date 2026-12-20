@@ -1,7 +1,7 @@
-import { esc, fmtD, timeAgo, todayKST, expected, C } from './util.js?v=20261217c';
-import { store, isDemo } from './store.js?v=20261217c';
-import { isConfirmed } from './data.js?v=20261217c';
-import { soloOdds } from './rating.js?v=20261217c';
+import { esc, fmtD, timeAgo, todayKST, expected, C } from './util.js?v=20261220a';
+import { store, isDemo } from './store.js?v=20261220a';
+import { isConfirmed } from './data.js?v=20261220a';
+import { soloOdds } from './rating.js?v=20261220a';
 
 let draft = null;
 let focusTeam = null;
@@ -27,7 +27,8 @@ const newDraft = () => ({ kind: 'pro', date: todayKST(), t1: [], t2: [], sets: [
 function pairUp(d, defMap) {
   const n = Math.min(d.t1.length, d.t2.length);
   if (!n) return;
-  const solo = d.sets.filter(s => s.type === 'solo'), others = d.sets.filter(s => s.type !== 'solo');
+  // 직접 추가한 개인전 세트(에결 등, extra)는 자동 짝짓기에서 건드리지 않고 그대로 둠
+  const solo = d.sets.filter(s => s.type === 'solo' && !s.extra), others = d.sets.filter(s => s.type !== 'solo' || s.extra);
   const made = [];
   for (let k = 0; k < n; k++) {
     const p1 = d.t1[k], p2 = d.t2[k];
@@ -284,7 +285,7 @@ function renderForm(app, box) {
   if (focusTeam) { const fi = box.querySelector(`[data-add="${focusTeam}"]`); focusTeam = null; if (fi) fi.focus(); }
   box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const [t, id] = b.dataset.rm.split('|'); d['t' + t] = d['t' + t].filter(x => x !== id); d.sets.forEach(s => { if (s.p1 === id) s.p1 = ''; if (s.p2 === id) s.p2 = ''; if (s.t1) s.t1 = s.t1.filter(x => x !== id); if (s.t2) s.t2 = s.t2.filter(x => x !== id); }); rerender(); });
   box.querySelectorAll('[data-map]').forEach(s => s.onchange = () => { const st = d.sets[+s.dataset.map]; st.map = s.value; if (d.kind !== 'solo') fitSet(d, st); rerender(); });
-  box.querySelectorAll('[data-sp]').forEach(s => s.onchange = () => { const [i, k] = s.dataset.sp.split('|'); d.sets[+i][k] = s.value; d.autoPair = false; rerender(); });
+  box.querySelectorAll('[data-sp]').forEach(s => s.onchange = () => { const [i, k] = s.dataset.sp.split('|'); d.sets[+i][k] = s.value; if (!d.sets[+i].extra) d.autoPair = false; rerender(); });
   const rp = box.querySelector('[data-repair]'); if (rp) rp.onclick = () => { d.autoPair = true; rerender(); };
   box.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => {
     const [i, k, id] = b.dataset.tt.split('|'); const st = d.sets[+i]; const arr = st[k] || []; const n = teamSize(st.map);
@@ -295,8 +296,8 @@ function renderForm(app, box) {
   });
   box.querySelectorAll('[data-ace]').forEach(b => b.onclick = () => { const i = +b.dataset.ace, on = !d.sets[i].ace; d.sets.forEach(s => { s.ace = false; }); d.sets[i].ace = on; rerender(); });
   box.querySelectorAll('[data-win]').forEach(b => b.onclick = () => { const [i, side] = b.dataset.win.split('|'); d.sets[+i].side = +side; rerender(); });
-  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (d.sets[+b.dataset.del].type === 'solo') d.autoPair = false; d.sets.splice(+b.dataset.del, 1); rerender(); });
-  box.querySelectorAll('[data-addset]').forEach(b => b.onclick = () => { const t = b.dataset.addset; const st = t === 'solo' ? { type: 'solo', map: maps[0], p1: '', p2: '', side: 0 } : { type: 'team', map: teamMaps.find(m => teamSize(m) === Math.min(d.t1.length, d.t2.length)) || teamMaps[0], t1: [], t2: [], side: 0 }; if (t === 'team') fitSet(d, st); d.sets.push(st); rerender(); });
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (d.sets[+b.dataset.del].type === 'solo' && !d.sets[+b.dataset.del].extra) d.autoPair = false; d.sets.splice(+b.dataset.del, 1); rerender(); });
+  box.querySelectorAll('[data-addset]').forEach(b => b.onclick = () => { const t = b.dataset.addset; const st = t === 'solo' ? { type: 'solo', map: maps[0], p1: '', p2: '', side: 0, extra: true } : { type: 'team', map: teamMaps.find(m => teamSize(m) === Math.min(d.t1.length, d.t2.length)) || teamMaps[0], t1: [], t2: [], side: 0 }; if (t === 'team') fitSet(d, st); d.sets.push(st); rerender(); });
   const cp = box.querySelector('#fCopy');
   if (cp) cp.onchange = () => { const x = recentPros(app)[+cp.value]; if (!x) return; d.t1 = x.t1.slice(0, 8); d.t2 = x.t2.slice(0, 8); d.sets = []; d.autoPair = true; d.confirmer = ''; rerender(); app.toast(`${fmtD(x.date)} 경기 멤버를 불러왔어요`); };
   box.querySelector('#fConf').onchange = e => { d.confirmer = e.target.value; };
