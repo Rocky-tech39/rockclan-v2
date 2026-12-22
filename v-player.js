@@ -1,5 +1,5 @@
-import { esc, pct, sign, signColor, tierBadge, raceBadge, raceLabel, TIER_COLOR, RACE_KO, fmtD, go, expected, formPills, todayKST, C, TIERS , seasonLinks } from './util.js?v=20261220a';
-import { seasonTable, sides, soloOdds } from './rating.js?v=20261220a';
+import { esc, pct, sign, signColor, tierBadge, raceBadge, raceLabel, TIER_COLOR, RACE_KO, fmtD, go, expected, formPills, todayKST, C, TIERS , seasonLinks } from './util.js?v=20261220b';
+import { seasonTable, sides, soloOdds } from './rating.js?v=20261220b';
 
 // 라이벌 끝장전 (rock-summer-league/rival.html, 같은 쓰기 DB의 rival_matches)
 const RIVAL_PAGE = 'https://rocky-tech39.github.io/rock-summer-league/rival.html';
@@ -31,7 +31,7 @@ async function renderRival(el, id) {
 }
 
 export function render(app, el, p) {
-  const id = p.get('id') || (p.get('pick') ? '' : app.me);
+  const id0 = p.get('id') || (p.get('pick') ? '' : app.me), id = (app.rename && app.rename[id0]) || id0; // 이름이 바뀐 선수는 예전 아이디로 와도 새 이름으로
   if (!id || !app.players.has(id)) return picker(app, el, p);
   const season = app.seasonFromParam(p.get('season'));
   const set = (k, v) => { const o = Object.fromEntries(p); o.id = id; o[k] = v; go('player', o); };

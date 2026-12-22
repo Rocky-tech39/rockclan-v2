@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Oxanium:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261220a">
-<script src="config.js?v=20261220a"></script>
+<link rel="stylesheet" href="styles.css?v=20261220b">
+<script src="config.js?v=20261220b"></script>
 </head>
 <body>
 <div class="banner" id="banner"></div>
@@ -31,6 +31,7 @@
       <a href="#/events" data-r="events">이벤트</a>
       <a href="#/board" data-r="board">의견 게시판</a>
       <a href="#/guide" data-r="guide">안내</a>
+      <a href="#/admin" data-r="admin" id="navAdmin" hidden>운영진</a>
       <a href="#/tour" data-r="tour" class="newlink">v2 둘러보기</a>
     </nav>
     <div class="top-right">
@@ -41,7 +42,7 @@
 </header>
 <main class="wrap" id="app" tabindex="-1"><div class="loading">경기 기록을 불러오는 중…</div></main>
 <footer class="foot wrap">
-  <span>RockClan Records v2 · 공식 기록은 <a href="https://geronimo-45.github.io/rockclan/" target="_blank" rel="noopener">기존 사이트</a>가 기준입니다</span>
+  <span>RockClan Records v2 · 공식 기록은 <a href="https://geronimo-45.github.io/rockclan/" target="_blank" rel="noopener">기존 사이트</a>가 기준입니다 · <a href="#/admin">운영진</a></span>
   <span id="modeNote"></span>
 </footer>
 <nav class="tabbar" aria-label="모바일 메뉴">
@@ -55,6 +56,6 @@
 <button class="fab" id="fab" type="button">의견 남기기</button>
 <div class="modal" id="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div id="modalBody"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="app.js?v=20261220a"></script>
+<script type="module" src="app.js?v=20261220b"></script>
 </body>
 </html>

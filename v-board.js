@@ -1,6 +1,6 @@
-import { esc, timeAgo, go } from './util.js?v=20261220a';
-import { store, isDemo } from './store.js?v=20261220a';
-import { CHANGELOG, DONE_POSTS, HELD_POSTS } from './changelog.js?v=20261220a';
+import { esc, timeAgo, go, ls } from './util.js?v=20261220b';
+import { store, isDemo, auth, admin, rpc } from './store.js?v=20261220b';
+import { CHANGELOG, DONE_POSTS, HELD_POSTS } from './changelog.js?v=20261220b';
 
 export const SCREENS = { ranking: '랭킹', matches: '경기 기록', analysis: '전력 분석', player: '선수 프로필', submit: '결과 제출·확인', board: '의견 게시판', guide: '안내', etc: '기타·전체' };
 export const CATS = ['좋아요', '불편해요', '버그', '아이디어', '레이팅 로직', '기타'];
@@ -33,6 +33,8 @@ export async function render(app, el, p) {
   try { [posts, comments, votes] = await Promise.all([store.list('feedback_posts'), store.list('feedback_comments'), store.list('feedback_votes')]); }
   catch (e) { el.innerHTML = `<div class="warnbox"><b>의견 게시판을 불러오지 못했습니다.</b> ${esc(e.message)}</div>`; return; }
   const voter = app.voterId();
+  const myKeys = ls.get('rc.mykeys', {});
+  const canEdit = x => auth.loggedIn || !!myKeys[x.id];
   const vc = new Map(), mine = new Set();
   votes.forEach(v => { vc.set(v.post_id, (vc.get(v.post_id) || 0) + 1); if (v.voter === voter) mine.add(v.post_id); });
   const cc = new Map(); comments.forEach(c => { if (!cc.has(c.post_id)) cc.set(c.post_id, []); cc.get(c.post_id).push(c); });
@@ -56,14 +58,46 @@ export async function render(app, el, p) {
         <button class="vote ${mine.has(x.id) ? 'on' : ''}" data-vote="${x.id}" aria-label="공감 ${vc.get(x.id) || 0}">▲<b class="num">${vc.get(x.id) || 0}</b></button>
         <div style="min-width:0">
           <div class="row small" style="margin-bottom:6px"><span class="tag acc">${esc(SCREENS[x.screen] || x.screen || '기타')}</span><span class="tag info">${esc(x.category)}</span><span class="tag ${STATUS_TAG[st(x)] || 'mute'}">${esc(st(x))}</span>${DONE_POSTS.has(x.id) ? `<a class="small" href="#/board?tab=log" title="${esc(DONE_POSTS.get(x.id))} 업데이트">✅ ${md(DONE_POSTS.get(x.id))} 반영 →</a>` : ''}${HELD_POSTS[x.id] ? `<span class="small mute">${esc(HELD_POSTS[x.id])}</span>` : ''}<span class="mute" title="${esc(new Date(x.created_at).toLocaleString('ko-KR'))}">${esc(x.author)} · ${ymd(x.created_at)} 작성 · ${timeAgo(x.created_at)}</span></div>
+          ${canEdit(x) ? `<div class="pact" style="float:right;margin:-2px 0 4px 8px"><button data-pedit="${x.id}">수정</button><button data-pdel="${x.id}">삭제</button></div>` : ''}
           <div class="body">${esc(x.body)}</div>
           <button class="btn" data-open="${x.id}" style="margin-top:10px;min-height:32px;padding:4px 12px;font-size:13px">댓글 ${cs.length}${isOpen ? ' ▴' : ' ▾'}</button>
-          ${isOpen ? `<div style="margin-top:8px">${cs.map(c => `<div class="cmt"><b>${esc(c.author)}</b> <span class="small mute">${ymd(c.created_at)} · ${timeAgo(c.created_at)}</span><br>${esc(c.body)}</div>`).join('')}
+          ${isOpen ? `<div style="margin-top:8px">${cs.map(c => `<div class="cmt"><b>${esc(c.author)}</b> <span class="small mute">${ymd(c.created_at)} · ${timeAgo(c.created_at)}</span>${auth.loggedIn ? ` <button class="pact-x" data-cdel="${c.id}" title="댓글 삭제(운영진)">✕</button>` : ''}<br>${esc(c.body)}</div>`).join('')}
             <div class="row" style="margin-top:8px;flex-wrap:nowrap"><label class="sr" for="c-${x.id}">댓글</label><input class="fld" id="c-${x.id}" maxlength="1000" placeholder="댓글 달기" style="flex:1"><button class="btn pri" data-cmt="${x.id}">등록</button></div></div>` : ''}
         </div></article>`;
     }).join('') || `<div class="empty">아직 의견이 없습니다. 첫 의견을 남겨 주세요!</div>`}
   </div>`;
 
+  // 글 수정·삭제: 작성한 기기(비밀 키) 또는 운영진 로그인
+  const byId = id => posts.find(p => p.id === id);
+  el.querySelectorAll('[data-pedit]').forEach(b => b.onclick = () => {
+    const x = byId(b.dataset.pedit), adm = auth.loggedIn;
+    app.modal(`<h3 id="modalTitle">의견 수정</h3>
+      <textarea id="peB" class="fld" maxlength="2000" style="width:100%;min-height:140px">${esc(x.body)}</textarea>
+      ${adm ? `<label class="row small mute" style="margin-top:8px">진행 상태 <select id="peS" class="fld">${Object.keys(STATUS_TAG).map(k => `<option ${(x.status || '접수') === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label>` : ''}
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-close>취소</button><button class="btn pri" id="peGo">저장</button></div>`, m => {
+      m.querySelector('#peGo').onclick = async () => {
+        const body = m.querySelector('#peB').value.trim(); if (!body) return app.toast('내용을 적어 주세요');
+        try {
+          if (adm) await admin.update('feedback_posts', x.id, { body, ...(m.querySelector('#peS') ? { status: m.querySelector('#peS').value } : {}) });
+          else await rpc('edit_post', { p_id: x.id, p_key: myKeys[x.id], p_body: body });
+          app.closeModal(); app.toast('수정했어요'); app.rerender();
+        } catch (e) { app.toast(e.message); }
+      };
+    });
+  });
+  el.querySelectorAll('[data-pdel]').forEach(b => b.onclick = async () => {
+    const x = byId(b.dataset.pdel);
+    if (!confirm('이 의견을 삭제할까요? 댓글·공감도 함께 지워지고 되돌릴 수 없어요.')) return;
+    try {
+      if (auth.loggedIn) { await admin.remove('feedback_comments', `post_id=eq.${x.id}`); await admin.remove('feedback_votes', `post_id=eq.${x.id}`); await admin.remove('feedback_posts', `id=eq.${x.id}`); }
+      else await rpc('delete_post', { p_id: x.id, p_key: myKeys[x.id] });
+      app.toast('삭제했어요'); app.rerender();
+    } catch (e) { app.toast(e.message); }
+  });
+  el.querySelectorAll('[data-cdel]').forEach(b => b.onclick = async () => {
+    if (!confirm('이 댓글을 삭제할까요?')) return;
+    try { await admin.remove('feedback_comments', `id=eq.${b.dataset.cdel}`); app.toast('댓글을 삭제했어요'); app.rerender(); } catch (e) { app.toast(e.message); }
+  });
   el.querySelector('#bScreen').onchange = e => set('screen', e.target.value);
   el.querySelector('#bCat').onchange = e => set('cat', e.target.value);
   el.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => set('sort', b.dataset.sort));

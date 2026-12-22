@@ -425,3 +425,16 @@ a.newtile:hover{border-color:var(--acc);box-shadow:0 4px 14px rgba(47,91,234,.12
 .pghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 8px 20px rgba(16,24,40,.25);border-color:var(--acc)!important}
 .copybar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px;padding:8px 12px;background:var(--warnbg);border:1px solid var(--warnline);border-radius:10px}
 .copybar .fld{min-height:36px;padding:5px 8px;max-width:100%;flex:0 1 420px}
+.adm-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:var(--card2);border:1px dashed var(--line2);border-radius:10px;margin-bottom:12px}
+.adm-add .fld{min-height:36px;padding:5px 8px}
+.adm-list{display:flex;flex-direction:column}
+.adm-row{display:grid;grid-template-columns:minmax(0,1.4fr) 110px 100px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.adm-row .fld{min-height:34px;padding:4px 8px;font-size:13px;width:100%}
+.adm-row.off{opacity:.6}
+.adm-id{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}
+@media(max-width:760px){.adm-row{grid-template-columns:1fr 1fr}.adm-id{grid-column:1/-1}}
+.pact{display:inline-flex;gap:4px;margin-left:auto}
+.pact button{border:1px solid var(--line2);background:var(--card2);border-radius:6px;padding:1px 8px;font-size:12px;cursor:pointer;color:var(--text2)}
+.pact button:hover{border-color:var(--acc);color:var(--acc)}
+.pact-x{border:0;background:none;color:var(--mute2);cursor:pointer;font-size:11px;padding:0 4px}
+.pact-x:hover{color:#C2410C}

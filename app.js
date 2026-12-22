@@ -1,25 +1,27 @@
-import { C, esc, qs, go, ls, uid, seasonOf, currentSeason, todayKST, raceLabel } from './util.js?v=20261220a';
-import { loadOfficial, normalize, submissionsToRows, isConfirmed, isFix, isReg, applyFixes } from './data.js?v=20261220a';
-import { runEngine } from './rating.js?v=20261220a';
-import { store, isDemo } from './store.js?v=20261220a';
-import * as ranking from './v-ranking.js?v=20261220a';
-import * as matches from './v-matches.js?v=20261220a';
-import * as player from './v-player.js?v=20261220a';
-import * as analysis from './v-analysis.js?v=20261220a';
-import * as submit from './v-submit.js?v=20261220a';
-import * as board from './v-board.js?v=20261220a';
-import * as guide from './v-guide.js?v=20261220a';
-import * as tour from './v-tour.js?v=20261220a';
-import * as events from './v-events.js?v=20261220a';
+import { C, esc, qs, go, ls, uid, seasonOf, currentSeason, todayKST, raceLabel } from './util.js?v=20261220b';
+import { loadOfficial, normalize, submissionsToRows, isConfirmed, isFix, isReg, applyFixes } from './data.js?v=20261220b';
+import { runEngine } from './rating.js?v=20261220b';
+import { store, isDemo, auth, sha256hex } from './store.js?v=20261220b';
+import * as ranking from './v-ranking.js?v=20261220b';
+import * as matches from './v-matches.js?v=20261220b';
+import * as player from './v-player.js?v=20261220b';
+import * as analysis from './v-analysis.js?v=20261220b';
+import * as submit from './v-submit.js?v=20261220b';
+import * as board from './v-board.js?v=20261220b';
+import * as guide from './v-guide.js?v=20261220b';
+import * as tour from './v-tour.js?v=20261220b';
+import * as events from './v-events.js?v=20261220b';
+import * as adminView from './v-admin.js?v=20261220b';
 
-const VIEWS = { ranking, matches, player, analysis, submit, board, guide, tour, events };
+const VIEWS = { ranking, matches, player, analysis, submit, board, guide, tour, events, admin: adminView };
 const $ = s => document.querySelector(s);
 
 const app = {
   players: new Map(), snaps: {}, maps: [], rows: [], subs: [], fixes: [], allSubs: [], matches: [], pendingFix: new Map(), current: currentSeason(),
   me: ls.get('rc.me', null),
   _eng: new Map(),
-  isAdmin() { return !!this.me && (C.ADMINS || []).includes(this.me); },
+  isAdmin() { return auth.loggedIn || (!!this.me && (C.ADMINS || []).includes(this.me)); },
+  isAdminLogin() { return auth.loggedIn; },
   method: (window.RC_CONFIG && window.RC_CONFIG.DEFAULT_METHOD) || 'legacy',
 
   tierAt(id, sk) { return (sk && this.snaps[sk] && this.snaps[sk][id]) || (this.players.get(id) || {}).tier || 'Silver'; },
@@ -42,6 +44,8 @@ const app = {
     return n >= 40 ? this.current : this.prevSeason(this.current);
   },
   rebuild() {
+    // 운영진 클랜원 관리: 이름 변경은 예전 제출 기록 속 이름도 새 이름으로 바꿔서 전적이 이어지게
+    if (this.rename && Object.keys(this.rename).length) this.allSubs = (this.allSubs || []).map(x => renameDeep(x, this.rename));
     this.allSubs = (this.allSubs || []).filter(s => !(C.TEST_SUBMITTERS || []).includes(s.submitter) && !(isReg(s) && (C.TEST_PLAYERS || []).includes(s.sets.player.id)));
     this.regs = this.allSubs.filter(isReg).slice().sort((a, b) => (a.created_at || '').localeCompare(b.created_at || ''));
     this.pendingRegs = this.regs.filter(r => r.status === 'pending');
@@ -133,7 +137,10 @@ const app = {
           const nick = m.querySelector('#fbN'); if (nick) ls.set('rc.nick', nick.value.trim());
           const btn = m.querySelector('#fbGo'); btn.disabled = true;
           try {
-            await store.insert('feedback_posts', { author: this.authorName(), screen: m.querySelector('#fbS').value, category: m.querySelector('#fbC').value, body, status: '접수' });
+            // 작성한 기기에서 나중에 수정·삭제할 수 있도록 비밀 키를 이 브라우저에만 저장 (서버엔 해시만)
+            const key = uid() + uid(), edit_hash = await sha256hex(key);
+            const row = await store.insert('feedback_posts', { author: this.authorName(), screen: m.querySelector('#fbS').value, category: m.querySelector('#fbC').value, body, status: '접수', edit_hash });
+            if (row && row.id) { const mk = ls.get('rc.mykeys', {}); mk[row.id] = key; ls.set('rc.mykeys', mk); }
             closeModal(); toast('의견이 등록됐어요. 고맙습니다!');
             if (qs().path === 'board') route();
           } catch (e) { toast(e.message); btn.disabled = false; }
@@ -154,7 +161,7 @@ function closeModal() { $('#modal').hidden = true; $('#modalBody').innerHTML = '
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
 
-function updateMeBtn() { $('#meBtn').textContent = app.me ? `내 선수: ${app.me}` : '내 선수 설정'; }
+function updateMeBtn() { $('#meBtn').textContent = app.me ? `내 선수: ${app.me}` : '내 선수 설정'; const na = $('#navAdmin'); if (na) na.hidden = !(auth.loggedIn || app.isAdmin()); }
 function updateBadge() {
   const me = app.me, b = $('#inboxBadge');
   if (!me) { b.hidden = true; const bm0 = $('#inboxBadgeM'); if (bm0) bm0.hidden = true; return; }
@@ -167,6 +174,7 @@ function updateBadge() {
 }
 
 async function route() {
+  updateMeBtn();
   const { path, params } = qs();
   const view = VIEWS[path] || ranking;
   document.querySelectorAll('[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === (VIEWS[path] ? path : 'ranking')));
@@ -174,6 +182,37 @@ async function route() {
   try { await view.render(app, el, params); }
   catch (e) { console.error(e); el.innerHTML = `<div class="warnbox"><b>화면을 그리다 문제가 생겼습니다.</b> ${esc(e.message)}<br><span class="small">오른쪽 아래 '의견 남기기'로 알려주시면 고칠게요.</span></div>`; }
   if (route._last !== path) { window.scrollTo(0, 0); route._last = path; }
+}
+
+// ── 운영진 클랜원 관리(players_meta) 반영 ─────────────────────
+// display_name: 이름 변경(예전 기록 전부 새 이름으로), hidden: 말소, added: 새 선수, race/tier: 종족·티어 변경
+function renameDeep(v, R) {
+  if (typeof v === 'string') return R[v] || v;
+  if (Array.isArray(v)) return v.map(x => renameDeep(x, R));
+  if (v && typeof v === 'object') { const o = {}; for (const k in v) o[k] = (k === 'id' || k === 'created_at') ? v[k] : renameDeep(v[k], R); return o; }
+  return v;
+}
+function applyMeta(off, meta) {
+  app.meta = meta || [];
+  const R = {};
+  for (const m of app.meta) if (m.display_name && m.display_name !== m.id) R[m.id] = m.display_name;
+  app.rename = R;
+  if (Object.keys(R).length) {
+    const rn = x => R[x] || x, ra = a => Array.isArray(a) ? a.map(rn) : a;
+    off.rows.forEach(r => { r.player1 = rn(r.player1); r.player2 = rn(r.player2); r.winner = rn(r.winner); r.team1 = ra(r.team1); r.team2 = ra(r.team2); r.winner_arr = ra(r.winner_arr); });
+    off.players.forEach(p => { p.id = rn(p.id); });
+    off.snaps.forEach(r => { r.player_id = rn(r.player_id); });
+    if (R[app.me]) { app.me = R[app.me]; ls.set('rc.me', app.me); }
+  }
+  for (const m of app.meta) {
+    const id = R[m.id] || m.id;
+    let p = off.players.find(x => x.id === id);
+    if (!p && (m.added || m.race || m.tier)) { p = { id, race: m.race || 'Random', tier: m.tier || 'Silver', isNew: true }; off.players.push(p); }
+    if (p && m.race) p.race = m.race;
+    if (p && m.tier) p.tier = m.tier;
+    if (m.hidden && !C.HIDE_IDS.includes(id)) C.HIDE_IDS.push(id);
+    if (m.hidden === false && m.unhide) { const i = C.HIDE_IDS.indexOf(id); if (i >= 0) C.HIDE_IDS.splice(i, 1); }
+  }
 }
 
 async function init() {
@@ -184,7 +223,8 @@ async function init() {
   $('#tourX').onclick = () => { ls.set('tourSeen', 1); $('#tourStrip').hidden = true; };
   if (isDemo) $('#banner').textContent = '시연 모드: 결과 제출·의견은 이 브라우저에만 저장됩니다';
   try {
-    const [off, subs] = await Promise.all([loadOfficial(), store.list('submissions', '&status=neq.canceled').catch(e => { console.warn(e); return []; })]);
+    const [off, subs, meta] = await Promise.all([loadOfficial(), store.list('submissions', '&status=neq.canceled').catch(e => { console.warn(e); return []; }), store.list('players_meta').catch(() => [])]);
+    applyMeta(off, meta);
     off.players.forEach(p => app.players.set(p.id, p));
     off.snaps.forEach(r => { (app.snaps[r.season_key] ||= {})[r.player_id] = r.tier; });
     app.maps = off.maps; app.rows = off.rows; app.allSubs = subs;

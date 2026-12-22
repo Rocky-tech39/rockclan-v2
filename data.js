@@ -1,4 +1,4 @@
-import { C } from './util.js?v=20261220a';
+import { C } from './util.js?v=20261220b';
 
 async function rest(path) {
   const res = await fetch(`${C.READ_URL}/rest/v1/${path}`, {
