@@ -1,7 +1,7 @@
-import { esc, fmtD, timeAgo, todayKST, expected, C } from './util.js?v=20261220b';
-import { store, isDemo } from './store.js?v=20261220b';
-import { isConfirmed } from './data.js?v=20261220b';
-import { soloOdds } from './rating.js?v=20261220b';
+import { esc, fmtD, timeAgo, todayKST, expected, C } from './util.js?v=20261230a';
+import { store, isDemo } from './store.js?v=20261230a';
+import { isConfirmed } from './data.js?v=20261230a';
+import { soloOdds } from './rating.js?v=20261230a';
 
 let draft = null;
 let focusTeam = null;
@@ -209,10 +209,11 @@ function renderForm(app, box) {
     <div class="row" style="justify-content:space-between;margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
       <div class="row"><span class="mute small">스코어 자동 계산</span><b class="num" style="font-size:26px">${w1} : ${w2}</b></div>
       <div class="row"><label class="sr" for="fConf">확인할 사람</label><select id="fConf" class="fld"><option value="">상대 팀 아무나 확인</option>${(d.t2.includes(app.me) ? d.t1 : d.t2).map(x => `<option ${d.confirmer === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
-      <button class="btn pri" id="fGo" ${errors.length || !app.me ? 'disabled' : ''}>제출하기</button></div>
+      ${app.me ? `<button class="btn pri" id="fGo" ${errors.length ? 'disabled' : ''}>제출하기</button>` : `<button class="btn pri" id="fMe" type="button">👤 내 선수 먼저 설정</button>`}</div>
     </div>
+    ${!app.me ? `<div class="warnbox" style="margin-top:12px"><b>제출하려면 '내 선수'가 설정돼 있어야 해요.</b> 이 기기(브라우저)에 내 선수가 저장돼 있지 않아요. 카톡 안 브라우저 ↔ 크롬처럼 <b>브라우저가 바뀌면</b> 설정이 따로라서 풀려 보일 수 있어요. 위 버튼으로 설정하면 입력한 내용은 그대로 남아요.</div>` : ''}
     ${dup ? `<div class="warnbox" style="margin-top:12px"><b>같은 날 비슷한 기록이 이미 있습니다.</b> ${esc(dup)} 다른 경기라면 그대로 제출하세요.</div>` : ''}
-    ${errors.length ? `<div class="small mute" style="margin-top:10px">${errors.map(esc).join(' · ')}</div>` : ''}
+    ${errors.length ? `<div class="warnbox" style="margin-top:10px"><b>제출 버튼이 꺼진 이유</b><ul style="margin:6px 0 0 18px;padding:0">${errors.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
     ${app.me && !d.t1.includes(app.me) && !d.t2.includes(app.me) && (d.t1.length || d.t2.length) ? `<div class="small" style="color:var(--warn);margin-top:6px">본인(${esc(app.me)})이 출전하지 않은 경기도 제출할 수 있지만, 확인은 두 팀 중 한 명이 해야 합니다.</div>` : ''}`;
 
   const rerender = () => renderForm(app, box);
@@ -301,6 +302,8 @@ function renderForm(app, box) {
   const cp = box.querySelector('#fCopy');
   if (cp) cp.onchange = () => { const x = recentPros(app)[+cp.value]; if (!x) return; d.t1 = x.t1.slice(0, 8); d.t2 = x.t2.slice(0, 8); d.sets = []; d.autoPair = true; d.confirmer = ''; rerender(); app.toast(`${fmtD(x.date)} 경기 멤버를 불러왔어요`); };
   box.querySelector('#fConf').onchange = e => { d.confirmer = e.target.value; };
+  const fMe = box.querySelector('#fMe'); if (fMe) fMe.onclick = () => app.pickMe();
+  if (fMe) return;
   box.querySelector('#fGo').onclick = async () => {
     const btn = box.querySelector('#fGo'); btn.disabled = true;
     const sets = d.sets.map(s => s.type === 'solo' ? { map: s.map, p1: s.p1, p2: s.p2, winner: s.side === 1 ? s.p1 : s.p2, side: s.side, ...(s.ace ? { ace: true } : {}) } : { map: s.map, t1: s.t1, t2: s.t2, side: s.side, ...(s.ace ? { ace: true } : {}) });
@@ -322,8 +325,9 @@ function validate(d) {
     const n = teamSize(s.map);
     if (s.type === 'team' && (!(s.t1 || []).length || !(s.t2 || []).length)) e.push(`${i + 1}세트 출전 선수를 고르세요`);
     else if (s.type === 'team' && n && ((s.t1 || []).length !== n || (s.t2 || []).length !== n)) e.push(`${i + 1}세트(${s.map})는 팀당 ${n}명씩 고르세요`);
-    if (!s.side) e.push(`${i + 1}세트 승자를 누르세요`);
   });
+  const nw = d.sets.map((s, i) => s.side ? 0 : i + 1).filter(Boolean);
+  if (nw.length) e.push(`승자를 안 누른 세트: ${nw.join(', ')}세트 ('팀1 승'/'팀2 승' 눌러 주세요)`);
   return e;
 }
 
