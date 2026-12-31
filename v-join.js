@@ -1,5 +1,5 @@
-import { esc, raceLabel } from './util.js?v=20270101c';
-import { applyJoin } from './store.js?v=20270101c';
+import { esc, raceLabel } from './util.js?v=20270101d';
+import { applyJoin } from './store.js?v=20270101d';
 
 // 클랜 가입 신청 (로그인 없이 누구나). 신청 내용은 운영진 로그인으로만 볼 수 있음
 const KAKAO = 'https://open.kakao.com/o/g86uMcPh';

@@ -444,3 +444,7 @@ a.newtile:hover{border-color:var(--acc);box-shadow:0 4px 14px rgba(47,91,234,.12
 .join-row>div:first-child{flex:1 1 260px;min-width:0}
 .join-row .fld{min-height:36px;padding:5px 8px}
 .join-msg{white-space:pre-wrap;font-size:13px}
+/* 시즌 맵 받기 */
+.mapgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:980px){.mapgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mapgo{margin-top:6px;font-size:13px;font-weight:700;color:var(--acc)}
