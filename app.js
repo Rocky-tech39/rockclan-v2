@@ -1,17 +1,17 @@
-import { C, esc, qs, go, ls, uid, seasonOf, currentSeason, todayKST, raceLabel } from './util.js?v=20270101a';
-import { loadOfficial, normalize, submissionsToRows, isConfirmed, isFix, isReg, applyFixes } from './data.js?v=20270101a';
-import { runEngine } from './rating.js?v=20270101a';
-import { store, isDemo, auth, sha256hex } from './store.js?v=20270101a';
-import * as ranking from './v-ranking.js?v=20270101a';
-import * as matches from './v-matches.js?v=20270101a';
-import * as player from './v-player.js?v=20270101a';
-import * as analysis from './v-analysis.js?v=20270101a';
-import * as submit from './v-submit.js?v=20270101a';
-import * as board from './v-board.js?v=20270101a';
-import * as guide from './v-guide.js?v=20270101a';
-import * as tour from './v-tour.js?v=20270101a';
-import * as events from './v-events.js?v=20270101a';
-import * as adminView from './v-admin.js?v=20270101a';
+import { C, esc, qs, go, ls, uid, seasonOf, currentSeason, todayKST, raceLabel } from './util.js?v=20270101b';
+import { loadOfficial, normalize, submissionsToRows, isConfirmed, isFix, isReg, applyFixes } from './data.js?v=20270101b';
+import { runEngine } from './rating.js?v=20270101b';
+import { store, isDemo, auth, sha256hex } from './store.js?v=20270101b';
+import * as ranking from './v-ranking.js?v=20270101b';
+import * as matches from './v-matches.js?v=20270101b';
+import * as player from './v-player.js?v=20270101b';
+import * as analysis from './v-analysis.js?v=20270101b';
+import * as submit from './v-submit.js?v=20270101b';
+import * as board from './v-board.js?v=20270101b';
+import * as guide from './v-guide.js?v=20270101b';
+import * as tour from './v-tour.js?v=20270101b';
+import * as events from './v-events.js?v=20270101b';
+import * as adminView from './v-admin.js?v=20270101b';
 
 const VIEWS = { ranking, matches, player, analysis, submit, board, guide, tour, events, admin: adminView };
 const $ = s => document.querySelector(s);
@@ -219,8 +219,6 @@ async function init() {
   updateMeBtn();
   $('#meBtn').onclick = () => app.pickMe();
   $('#fab').onclick = () => app.feedback();
-  if (!ls.get('tourSeen', 0) && !location.hash.startsWith('#/tour')) $('#tourStrip').hidden = false;
-  $('#tourX').onclick = () => { ls.set('tourSeen', 1); $('#tourStrip').hidden = true; };
   if (isDemo) $('#banner').textContent = '시연 모드: 결과 제출·의견은 이 브라우저에만 저장됩니다';
   try {
     const [off, subs, meta] = await Promise.all([loadOfficial(), store.list('submissions', '&status=neq.canceled').catch(e => { console.warn(e); return []; }), store.list('players_meta').catch(() => [])]);
