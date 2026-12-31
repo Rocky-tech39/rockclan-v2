@@ -241,10 +241,6 @@ label.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .prov-tag{font-size:10.5px;color:var(--mute);border:1px dashed var(--line3);border-radius:4px;padding:0 4px}
 
 /* tour */
-.tourstrip{background:var(--accbg);border-bottom:1px solid var(--infoline);font-size:14px}
-.tourstrip .wrap{display:flex;align-items:center;gap:12px;padding-top:8px;padding-bottom:8px}
-.tourstrip span{flex:1}
-.tourstrip .x{background:none;border:0;cursor:pointer;color:var(--mute);font-size:15px;padding:6px}
 .btn.small{min-height:32px;padding:5px 11px;font-size:13px}
 .nav a.newlink{color:var(--acc);font-weight:700}
 .hero{display:flex;gap:22px;align-items:center;background:linear-gradient(135deg,#FFFFFF 0%,#EEF3FF 100%);border:1px solid var(--infoline);border-radius:18px;padding:26px 28px;box-shadow:var(--shadow)}
@@ -313,7 +309,6 @@ a.newtile:hover{border-color:var(--acc);box-shadow:0 4px 14px rgba(47,91,234,.12
   .mset,.mset2{grid-template-columns:1fr 1fr}
   .mset .num{display:none}
   .mset .mp{grid-column:1/-1}
-  .tourstrip .wrap{flex-wrap:wrap;gap:8px}
   .flowcol{grid-template-columns:1fr}
   .flowcol .small{grid-column:1}
 }

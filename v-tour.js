@@ -1,4 +1,4 @@
-import { C, esc, ls, raceBadge } from './util.js?v=20270101a';
+import { C, esc, raceBadge } from './util.js?v=20270101b';
 
 // v2 둘러보기 — v1.0 대비 바뀐 점 + 사용법 튜토리얼
 const CMP = [
@@ -58,8 +58,6 @@ const FAQ = [
 ];
 
 export function render(app, el) {
-  ls.set('tourSeen', 1);
-  const strip = document.getElementById('tourStrip'); if (strip) strip.hidden = true;
   const me = app.me;
   el.innerHTML = `
   <section class="hero">
