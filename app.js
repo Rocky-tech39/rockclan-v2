@@ -1,19 +1,20 @@
-import { C, esc, qs, go, ls, uid, seasonOf, currentSeason, todayKST, raceLabel } from './util.js?v=20270101b';
-import { loadOfficial, normalize, submissionsToRows, isConfirmed, isFix, isReg, applyFixes } from './data.js?v=20270101b';
-import { runEngine } from './rating.js?v=20270101b';
-import { store, isDemo, auth, sha256hex } from './store.js?v=20270101b';
-import * as ranking from './v-ranking.js?v=20270101b';
-import * as matches from './v-matches.js?v=20270101b';
-import * as player from './v-player.js?v=20270101b';
-import * as analysis from './v-analysis.js?v=20270101b';
-import * as submit from './v-submit.js?v=20270101b';
-import * as board from './v-board.js?v=20270101b';
-import * as guide from './v-guide.js?v=20270101b';
-import * as tour from './v-tour.js?v=20270101b';
-import * as events from './v-events.js?v=20270101b';
-import * as adminView from './v-admin.js?v=20270101b';
+import { C, esc, qs, go, ls, uid, seasonOf, currentSeason, todayKST, raceLabel } from './util.js?v=20270101c';
+import { loadOfficial, normalize, submissionsToRows, isConfirmed, isFix, isReg, applyFixes } from './data.js?v=20270101c';
+import { runEngine } from './rating.js?v=20270101c';
+import { store, isDemo, auth, admin, sha256hex } from './store.js?v=20270101c';
+import * as ranking from './v-ranking.js?v=20270101c';
+import * as matches from './v-matches.js?v=20270101c';
+import * as player from './v-player.js?v=20270101c';
+import * as analysis from './v-analysis.js?v=20270101c';
+import * as submit from './v-submit.js?v=20270101c';
+import * as board from './v-board.js?v=20270101c';
+import * as guide from './v-guide.js?v=20270101c';
+import * as tour from './v-tour.js?v=20270101c';
+import * as events from './v-events.js?v=20270101c';
+import * as join from './v-join.js?v=20270101c';
+import * as adminView from './v-admin.js?v=20270101c';
 
-const VIEWS = { ranking, matches, player, analysis, submit, board, guide, tour, events, admin: adminView };
+const VIEWS = { ranking, matches, player, analysis, submit, board, guide, tour, events, join, admin: adminView };
 const $ = s => document.querySelector(s);
 
 const app = {
@@ -65,6 +66,14 @@ const app = {
   async reloadSubs() {
     try { this.allSubs = await store.list('submissions', '&status=neq.canceled'); } catch (e) { console.warn(e); this.allSubs = []; }
     this.rebuild(); updateBadge(); route();
+  },
+  // 가입 신청은 운영진 로그인으로만 읽을 수 있음. 대기 건수는 운영진 메뉴에 표시
+  joins: null, joinsError: '',
+  async loadJoins() {
+    this.joins = null; this.joinsError = '';
+    if (auth.loggedIn) { try { this.joins = await admin.list('join_requests'); } catch (e) { console.warn(e); this.joinsError = e.message; } }
+    const n = (this.joins || []).filter(j => j.status === 'pending').length, b = $('#joinBadge');
+    b.textContent = n; b.hidden = !n;
   },
   rerender() { route(); },
   voterId() { let v = ls.get('rc.voter', null); if (!v) { v = uid(); ls.set('rc.voter', v); } return this.me ? 'p:' + this.me : v; },
@@ -233,6 +242,7 @@ async function init() {
     return;
   }
   updateBadge();
+  app.loadJoins();
   window.addEventListener('hashchange', route);
   route();
 }

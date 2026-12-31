@@ -25,7 +25,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .logo{width:34px;height:34px;border-radius:9px;display:block;flex:none;box-shadow:0 1px 3px rgba(16,24,40,.25)}
 .beta{font:600 11px 'IBM Plex Sans KR';color:var(--acc2);border:1px solid var(--acc2);border-radius:5px;padding:1px 6px}
 .nav{display:flex;gap:2px;flex:1;overflow-x:auto}
-.nav a{color:var(--text2);font-size:14px;font-weight:500;padding:9px 11px;border-radius:8px;white-space:nowrap}
+.nav a{color:var(--text2);font-size:14px;font-weight:500;padding:9px 8px;border-radius:8px;white-space:nowrap}
 .nav a:hover{color:var(--text);background:var(--hover)}.nav a.on{color:var(--acc);background:var(--accbg)}
 .badge{background:var(--acc);color:#fff;border-radius:999px;padding:0 7px;font:700 12px var(--num);margin-left:2px}
 .top-right{display:flex;gap:8px;align-items:center}
@@ -433,3 +433,14 @@ a.newtile:hover{border-color:var(--acc);box-shadow:0 4px 14px rgba(47,91,234,.12
 .pact button:hover{border-color:var(--acc);color:var(--acc)}
 .pact-x{border:0;background:none;color:var(--mute2);cursor:pointer;font-size:11px;padding:0 4px}
 .pact-x:hover{color:#C2410C}
+
+/* 가입 신청 */
+.join-card{max-width:560px;display:flex;flex-direction:column;gap:16px}
+.join-card h2{margin:0}
+.join-card div.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute)}
+.join-card .chip{min-height:44px}
+.join-hp{position:absolute;left:-9999px}
+.join-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.join-row>div:first-child{flex:1 1 260px;min-width:0}
+.join-row .fld{min-height:36px;padding:5px 8px}
+.join-msg{white-space:pre-wrap;font-size:13px}

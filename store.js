@@ -1,5 +1,5 @@
 // 쓰기 저장소: WRITE_URL이 있으면 Supabase, 없으면 이 브라우저에만 저장(시연 모드)
-import { C, ls, uid } from './util.js?v=20270101b';
+import { C, ls, uid } from './util.js?v=20270101c';
 
 export const isDemo = !C.WRITE_URL || !C.WRITE_KEY;
 
@@ -72,11 +72,24 @@ async function adminApi(method, path, body, prefer = 'return=representation') {
   return res.status === 204 ? null : res.json().catch(() => null);
 }
 export const admin = {
+  list: (table, query = '') => adminApi('GET', `${table}?select=*&order=created_at.desc${query}`),
   upsert: (table, row) => adminApi('POST', `${table}?on_conflict=id`, row, 'resolution=merge-duplicates,return=representation'),
   update: (table, id, patch) => adminApi('PATCH', `${table}?id=eq.${encodeURIComponent(id)}`, patch),
   remove: (table, q) => adminApi('DELETE', `${table}?${q}`),
   rpc: (fn, args) => adminApi('POST', `rpc/${fn}`, args)
 };
+// 가입 신청: 익명은 넣기만 가능(읽기 권한 없음)이라 return=minimal로 보냄
+export async function applyJoin(row) {
+  if (isDemo) { await store.insert('join_requests', { ...row, status: 'pending' }); return; }
+  let res;
+  try { res = await fetch(`${C.WRITE_URL}/rest/v1/join_requests`, { method: 'POST', headers: { apikey: C.WRITE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) }); }
+  catch (e) { throw new Error('연결이 끊겼어요. 잠시 뒤 다시 눌러 주세요'); }
+  if (res.ok) return;
+  const t = await res.text().catch(() => '');
+  if (res.status === 409) throw new Error('이 아이디로 이미 신청이 접수돼 있어요. 오픈카톡에서 말씀해 주세요');
+  if (/too_many_requests/.test(t)) throw new Error('지금 신청이 몰려 있어요. 한 시간 뒤 다시 하거나 오픈카톡으로 문의해 주세요');
+  throw new Error(`신청을 보내지 못했어요 (${res.status}). 오픈카톡으로 문의해 주세요`);
+}
 // 로그인 없이 부르는 함수 (작성자 본인 글 수정·삭제 등)
 export async function rpc(fn, args) {
   const res = await fetch(`${C.WRITE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: C.WRITE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
