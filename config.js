@@ -15,6 +15,10 @@ window.RC_CONFIG = {
     { key: '2026Q4', label: '2026 4Q',   start: '2026-10-01', end: '2026-12-31' },
     { key: '2027Q1', label: '2027 1Q',   start: '2027-01-01', end: '2027-03-31' }
   ],
+  // 공식 맵 목록(season_maps)에 더해 결과 제출·맵 변경에서 고를 수 있는 맵 — 에결·팀전 맵 앞에 들어감
+  EXTRA_MAPS: ['버터', '마스커레이드', '어센션', '마리골드', '뉴노멀', '머즐 플래시', '라데온'], // 2027 시즌 추가 (Veeny·Rocky 요청)
+  // 프로리그 맵 룰렛 (Strive 제작)
+  ROULETTE_URL: 'https://rockclan-map-roulette.uprostrive.chatgpt.site/',
   // 기본 점수 방식: 'legacy' = 기존 ELO (v1.0과 같은 방식), 'v2' = 개편 레이팅(시뮬레이션 중)
   DEFAULT_METHOD: 'legacy',
   // 운영진 아이디 — '내 선수'를 이 아이디로 설정하면: 내가 올린 결과·수정 요청은 바로 반영, 대기 중인 결과 승인, 새 선수 등록 승인/거절

@@ -1,19 +1,20 @@
-import { C, esc, qs, go, ls, uid, seasonOf, currentSeason, todayKST, raceLabel } from './util.js?v=20270101b';
-import { loadOfficial, normalize, submissionsToRows, isConfirmed, isFix, isReg, applyFixes } from './data.js?v=20270101b';
-import { runEngine } from './rating.js?v=20270101b';
-import { store, isDemo, auth, sha256hex } from './store.js?v=20270101b';
-import * as ranking from './v-ranking.js?v=20270101b';
-import * as matches from './v-matches.js?v=20270101b';
-import * as player from './v-player.js?v=20270101b';
-import * as analysis from './v-analysis.js?v=20270101b';
-import * as submit from './v-submit.js?v=20270101b';
-import * as board from './v-board.js?v=20270101b';
-import * as guide from './v-guide.js?v=20270101b';
-import * as tour from './v-tour.js?v=20270101b';
-import * as events from './v-events.js?v=20270101b';
-import * as adminView from './v-admin.js?v=20270101b';
+import { C, esc, qs, go, ls, uid, seasonOf, currentSeason, todayKST, raceLabel } from './util.js?v=20270101c';
+import { loadOfficial, normalize, submissionsToRows, isConfirmed, isFix, isReg, applyFixes } from './data.js?v=20270101c';
+import { runEngine } from './rating.js?v=20270101c';
+import { store, isDemo, auth, sha256hex } from './store.js?v=20270101c';
+import * as ranking from './v-ranking.js?v=20270101c';
+import * as matches from './v-matches.js?v=20270101c';
+import * as player from './v-player.js?v=20270101c';
+import * as analysis from './v-analysis.js?v=20270101c';
+import * as submit from './v-submit.js?v=20270101c';
+import * as board from './v-board.js?v=20270101c';
+import * as guide from './v-guide.js?v=20270101c';
+import * as tour from './v-tour.js?v=20270101c';
+import * as events from './v-events.js?v=20270101c';
+import * as maps from './v-maps.js?v=20270101c';
+import * as adminView from './v-admin.js?v=20270101c';
 
-const VIEWS = { ranking, matches, player, analysis, submit, board, guide, tour, events, admin: adminView };
+const VIEWS = { ranking, matches, player, analysis, submit, board, guide, tour, events, maps, admin: adminView };
 const $ = s => document.querySelector(s);
 
 const app = {
@@ -215,6 +216,14 @@ function applyMeta(off, meta) {
   }
 }
 
+// 공식 맵 목록에 config의 추가 맵을 끼워 넣기 (개인전 맵 뒤, 에결·팀전 맵 앞)
+function withExtraMaps(maps) {
+  const add = (C.EXTRA_MAPS || []).filter(n => !maps.some(m => m.map_name === n)).map(n => ({ map_name: n }));
+  if (!maps.length || !add.length) return maps;
+  const i = maps.findIndex(m => /에결|^\d\s*:\s*\d/.test(m.map_name));
+  return i < 0 ? [...maps, ...add] : [...maps.slice(0, i), ...add, ...maps.slice(i)];
+}
+
 async function init() {
   updateMeBtn();
   $('#meBtn').onclick = () => app.pickMe();
@@ -225,7 +234,7 @@ async function init() {
     applyMeta(off, meta);
     off.players.forEach(p => app.players.set(p.id, p));
     off.snaps.forEach(r => { (app.snaps[r.season_key] ||= {})[r.player_id] = r.tier; });
-    app.maps = off.maps; app.rows = off.rows; app.allSubs = subs;
+    app.maps = withExtraMaps(off.maps); app.rows = off.rows; app.allSubs = subs;
     app.rebuild();
     $('#modeNote').textContent = `공식 경기 ${off.rows.length.toLocaleString()}건 · 마지막 경기 ${off.rows.length ? off.rows[off.rows.length - 1].match_date : '-'} · 오늘 ${todayKST()}`;
   } catch (e) {
