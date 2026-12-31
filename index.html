@@ -21,23 +21,31 @@
 <header class="top">
   <div class="wrap top-in">
     <a class="brand" href="#/ranking"><img class="logo" src="logo.png" alt="락클랜 로고" width="34" height="34"><span>ROCKCLAN <b>RECORDS</b></span><span class="beta">v2</span></a>
-    <nav class="nav" id="nav">
+    <nav class="nav" id="nav" aria-label="주 메뉴">
       <a href="#/ranking" data-r="ranking">랭킹</a>
-      <a href="#/matches" data-r="matches">경기 기록</a>
-      <a href="#/analysis" data-r="analysis">전력 분석</a>
+      <div class="navg"><button type="button" class="navb" aria-expanded="false" aria-controls="navMatch">경기 <span class="badge" id="inboxBadgeG" hidden></span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="navp" id="navMatch">
+          <a href="#/matches" data-r="matches"><b>경기 기록</b><span>날짜별 경기와 세트 결과</span></a>
+          <a href="#/submit" data-r="submit"><b>결과 확인 <span class="badge" id="inboxBadge" hidden></span></b><span>내가 확인할 경기 결과</span></a>
+          <a href="#/analysis" data-r="analysis"><b>전력 분석</b><span>맞대결과 티어 구간 승률</span></a>
+        </div></div>
       <a href="#/player" data-r="player">선수</a>
-      <a href="#/submit" data-r="submit">결과 확인 <span class="badge" id="inboxBadge" hidden></span></a>
       <a href="#/events" data-r="events">이벤트</a>
-      <a href="#/maps" data-r="maps">맵</a>
-      <a href="https://rockclan-map-roulette.uprostrive.chatgpt.site/" target="_blank" rel="noopener">룰렛</a>
-      <a href="#/board" data-r="board">의견 게시판</a>
-      <a href="#/guide" data-r="guide">안내</a>
-      <a href="#/join" data-r="join">가입 신청</a>
-      <a href="#/admin" data-r="admin" id="navAdmin" hidden>운영진 <span class="badge" id="joinBadge" hidden></span></a>
-      <a href="#/tour" data-r="tour" class="newlink">v2 둘러보기</a>
+      <div class="navg"><button type="button" class="navb" aria-expanded="false" aria-controls="navMap">맵<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="navp" id="navMap">
+          <a href="#/maps" data-r="maps"><b>시즌 맵</b><span>맵 그림 보기와 다운로드</span></a>
+          <a href="https://rockclan-map-roulette.uprostrive.chatgpt.site/" target="_blank" rel="noopener"><b>룰렛 ↗</b><span>프로리그 맵 뽑기, 새 창</span></a>
+        </div></div>
+      <div class="navg"><button type="button" class="navb" aria-expanded="false" aria-controls="navCommunity">커뮤니티<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="navp" id="navCommunity">
+          <a href="#/board" data-r="board"><b>의견 게시판</b><span>건의와 업데이트 기록</span></a>
+          <a href="#/guide" data-r="guide"><b>레이팅 안내</b><span>점수 계산 방식</span></a>
+        </div></div>
     </nav>
     <div class="top-right">
+      <a class="adm-btn" href="#/admin" data-r="admin" id="navAdmin" hidden>운영진 <span class="badge" id="joinBadge" hidden></span></a>
       <button class="me-btn" id="meBtn" type="button" aria-label="내 선수 설정"></button>
+      <a class="join-btn" href="#/join" data-r="join">가입 신청</a>
       <a class="cta" href="#/submit?new=1">+ 결과 제출</a>
     </div>
   </div>
