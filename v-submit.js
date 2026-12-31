@@ -1,7 +1,7 @@
-import { esc, fmtD, timeAgo, todayKST, expected, C } from './util.js?v=20270101c';
-import { store, isDemo } from './store.js?v=20270101c';
-import { isConfirmed } from './data.js?v=20270101c';
-import { soloOdds } from './rating.js?v=20270101c';
+import { esc, fmtD, timeAgo, todayKST, expected, C } from './util.js?v=20270101e';
+import { store, isDemo } from './store.js?v=20270101e';
+import { isConfirmed } from './data.js?v=20270101e';
+import { soloOdds } from './rating.js?v=20270101e';
 
 let draft = null;
 let focusTeam = null;
