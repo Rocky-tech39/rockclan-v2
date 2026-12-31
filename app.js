@@ -1,19 +1,19 @@
-import { C, esc, qs, go, ls, uid, seasonOf, currentSeason, todayKST, raceLabel } from './util.js?v=20270101d';
-import { loadOfficial, normalize, submissionsToRows, isConfirmed, isFix, isReg, applyFixes } from './data.js?v=20270101d';
-import { runEngine } from './rating.js?v=20270101d';
-import { store, isDemo, auth, admin, sha256hex } from './store.js?v=20270101d';
-import * as ranking from './v-ranking.js?v=20270101d';
-import * as matches from './v-matches.js?v=20270101d';
-import * as player from './v-player.js?v=20270101d';
-import * as analysis from './v-analysis.js?v=20270101d';
-import * as submit from './v-submit.js?v=20270101d';
-import * as board from './v-board.js?v=20270101d';
-import * as guide from './v-guide.js?v=20270101d';
-import * as tour from './v-tour.js?v=20270101d';
-import * as events from './v-events.js?v=20270101d';
-import * as maps from './v-maps.js?v=20270101d';
-import * as join from './v-join.js?v=20270101d';
-import * as adminView from './v-admin.js?v=20270101d';
+import { C, esc, qs, go, ls, uid, seasonOf, currentSeason, todayKST, raceLabel } from './util.js?v=20270101e';
+import { loadOfficial, normalize, submissionsToRows, isConfirmed, isFix, isReg, applyFixes } from './data.js?v=20270101e';
+import { runEngine } from './rating.js?v=20270101e';
+import { store, isDemo, auth, admin, sha256hex } from './store.js?v=20270101e';
+import * as ranking from './v-ranking.js?v=20270101e';
+import * as matches from './v-matches.js?v=20270101e';
+import * as player from './v-player.js?v=20270101e';
+import * as analysis from './v-analysis.js?v=20270101e';
+import * as submit from './v-submit.js?v=20270101e';
+import * as board from './v-board.js?v=20270101e';
+import * as guide from './v-guide.js?v=20270101e';
+import * as tour from './v-tour.js?v=20270101e';
+import * as events from './v-events.js?v=20270101e';
+import * as maps from './v-maps.js?v=20270101e';
+import * as join from './v-join.js?v=20270101e';
+import * as adminView from './v-admin.js?v=20270101e';
 
 const VIEWS = { ranking, matches, player, analysis, submit, board, guide, tour, events, maps, join, admin: adminView };
 const $ = s => document.querySelector(s);
@@ -69,10 +69,10 @@ const app = {
     this.rebuild(); updateBadge(); route();
   },
   // 가입 신청은 운영진 로그인으로만 읽을 수 있음. 대기 건수는 운영진 메뉴에 표시
-  joins: null, joinsError: '',
+  joins: null, joinsError: '', placement: { testers: [], sets: [] },
   async loadJoins() {
     this.joins = null; this.joinsError = '';
-    if (auth.loggedIn) { try { this.joins = await admin.list('join_requests'); } catch (e) { console.warn(e); this.joinsError = e.message; } }
+    if (auth.loggedIn) { try { [this.joins, this.placement] = await Promise.all([admin.list('join_requests'), join.loadPlacement()]); } catch (e) { console.warn(e); this.joinsError = e.message; } }
     const n = (this.joins || []).filter(j => j.status === 'pending').length, b = $('#joinBadge');
     b.textContent = n; b.hidden = !n;
   },

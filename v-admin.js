@@ -1,27 +1,33 @@
-import { esc, C, TIERS, timeAgo, raceLabel } from './util.js?v=20270101d';
-import { store, auth, admin } from './store.js?v=20270101d';
+import { esc, C, TIERS, timeAgo, raceLabel, RACE_KO } from './util.js?v=20270101e';
+import { store, auth, admin } from './store.js?v=20270101e';
+import { setsHtml } from './v-join.js?v=20270101e';
 
 // 운영진 전용: 공용 운영진 계정 로그인 + 클랜원 관리(추가·말소·이름·종족·티어)
 const RACES = [['Protoss', '프로토스'], ['Terran', '테란'], ['Zerg', '저그'], ['Random', '랜덤']];
 let q = '', showHidden = false;
 
-// 가입 신청 카드: 대기 중인 신청은 시작 티어를 골라 승인하거나 거절, 처리된 신청은 삭제 가능
+// 가입·배치 카드: 접수 → 배치 시작 → 결과를 보고 티어 확정. 처리된 신청은 삭제 가능
 function joinCard(app) {
-  const all = app.joins || [], wait = all.filter(j => j.status === 'pending'), past = all.filter(j => j.status !== 'pending');
-  const row = j => `<div class="join-row" data-join="${esc(j.id)}">
+  const all = app.joins || [], by = st => all.filter(j => j.status === st), wait = by('pending'), test = by('testing'), past = all.filter(j => ['approved', 'rejected'].includes(j.status));
+  const row = j => {
+    const open = ['pending', 'testing'].includes(j.status), ts = app.placement.testers.filter(t => t.request_id === j.id), sets = app.placement.sets.filter(x => x.request_id === j.id);
+    return `<div class="join-row" data-join="${esc(j.id)}">
     <div><b>${esc(j.game_id)}</b> ${raceLabel(j.race)} <span class="small mute">· 카톡 ${esc(j.contact)} · ${timeAgo(j.created_at)}</span>
-      <div>${esc(j.skill)}</div>${j.message ? `<div class="mute join-msg">${esc(j.message)}</div>` : ''}</div>
-    <div class="row">${j.status === 'pending'
-      ? `<select class="fld" data-jt aria-label="${esc(j.game_id)} 시작 티어"><option value="">시작 티어</option>${TIERS.map(t => `<option>${t}</option>`).join('')}</select><button class="btn pri small" data-jok>승인</button><button class="btn small" data-jno>거절</button>`
-      : `<span class="small mute">${j.status === 'approved' ? '승인' : '거절'} · ${esc(j.handled_by || '')}</span><button class="btn small" data-jdel>삭제</button>`}</div></div>`;
-  return `<div class="card"><h2>📨 가입 신청 <span class="mute">대기 ${wait.length}건 · 승인하면 클랜원 명단에 바로 추가돼요</span></h2>
-    ${app.joinsError ? `<div class="warnbox">가입 신청을 불러오지 못했어요. ${esc(app.joinsError)}</div>` : wait.map(row).join('') || '<div class="mute small">대기 중인 신청이 없어요</div>'}
+      <div>${esc(j.main_type)} · ${esc(j.ladder)} · ${esc(j.play_time)}</div>${j.source ? `<div class="small mute">가입 경로: ${esc(j.source)}</div>` : ''}${j.message ? `<div class="mute join-msg">${esc(j.message)}</div>` : ''}
+      ${j.status === 'testing' ? `<div class="pl-part">테스터 ${ts.map(t => `<button class="chip" data-tdel="${esc(t.id)}" title="누르면 테스터에서 빼요">${esc(t.tester)} ✕</button>`).join(' ') || '<span class="mute small">아직 없어요</span>'}</div><div class="pl-part">${setsHtml(sets, true)}</div>` : ''}</div>
+    <div class="row">${open
+      ? `${j.status === 'pending' ? '<button class="btn pri small" data-jtest>배치 시작</button>' : ''}<select class="fld" data-jt aria-label="${esc(j.game_id)} 시작 티어"><option value="">시작 티어</option>${TIERS.map(t => `<option>${t}</option>`).join('')}</select><button class="btn ${j.status === 'testing' ? 'pri ' : ''}small" data-jok>티어 확정</button><button class="btn small" data-jno>거절</button>`
+      : `<span class="small mute">${j.status === 'approved' ? esc(j.tier) : '거절'} · ${esc(j.handled_by || '')}</span>${j.status === 'approved' ? '<button class="btn small" data-jcopy>공지문 복사</button>' : ''}<button class="btn small" data-jdel>삭제</button>`}</div></div>`;
+  };
+  if (app.joinsError) return `<div class="card"><h2>📨 가입 신청·티어 배치</h2><div class="warnbox">가입 신청을 불러오지 못했어요. ${esc(app.joinsError)}</div></div>`;
+  return `<div class="card"><h2>📨 가입 신청 <span class="mute">대기 ${wait.length}건 · 배치를 시작하면 테스터를 구할 수 있게 연락처를 뺀 내용이 공개돼요</span></h2>${wait.map(row).join('') || '<div class="mute small">대기 중인 신청이 없어요</div>'}</div>
+    <div class="card"><h2>🎯 배치 진행 <span class="mute">${test.length}명 · 티어를 확정하면 명단에 추가되고 결과가 공개돼요</span></h2>${test.map(row).join('') || '<div class="mute small">배치 중인 분이 없어요</div>'}
     ${past.length ? `<details style="margin-top:12px"><summary class="small mute">처리한 신청 ${past.length}건</summary>${past.map(row).join('')}</details>` : ''}</div>`;
 }
 
 export async function render(app, el) {
   const head = `<div class="head"><div><div class="eyebrow">ADMIN</div><h1 class="title">운영진</h1>
-    <div class="desc">운영진 공용 계정으로 로그인하면 가입 신청 처리, 클랜원 관리, 의견 게시판 글 수정·삭제를 할 수 있어요.</div></div></div>`;
+    <div class="desc">운영진 공용 계정으로 로그인하면 가입 신청과 티어 배치, 클랜원 관리, 의견 게시판 글 수정·삭제를 할 수 있어요.</div></div></div>`;
 
   if (!auth.loggedIn) {
     el.innerHTML = head + `<div class="card" style="max-width:440px">
@@ -76,21 +82,27 @@ export async function render(app, el) {
   const reload = () => { app.toast('저장했어요. 반영을 위해 새로고침할게요'); setTimeout(() => location.reload(), 700); };
   const origId = id => { for (const m of app.meta || []) if (((app.rename && app.rename[m.id]) || m.id) === id) return m.id; return id; };
   el.querySelectorAll('[data-join]').forEach(row => {
-    const j = app.joins.find(x => x.id === row.dataset.join), on = (s, f) => { const b = row.querySelector(s); if (b) b.onclick = () => f(b); };
-    const mark = status => admin.update('join_requests', j.id, { status, handled_by: auth.worker, handled_at: new Date().toISOString() });
-    on('[data-jok]', async b => {
+    const j = app.joins.find(x => x.id === row.dataset.join);
+    const on = (s, f) => row.querySelectorAll(s).forEach(b => b.onclick = async () => { b.disabled = true; try { await f(b); } catch (e) { app.toast(e.message); } b.disabled = false; });
+    const mark = (status, more) => admin.update('join_requests', j.id, { status, handled_by: auth.worker, handled_at: new Date().toISOString(), ...more });
+    on('[data-jtest]', async () => { if (!need()) return; await mark('testing'); app.toast(`${j.game_id} 님 배치를 시작했어요`); app.rerender(); });
+    on('[data-jok]', async () => {
       if (!need()) return;
       const tier = row.querySelector('[data-jt]').value; if (!tier) return app.toast('시작 티어를 골라 주세요');
       const same = [...ids].find(x => x.toLowerCase() === j.game_id.toLowerCase());
       if (same && !confirm(`${same}은(는) 이미 명단에 있는 아이디예요. 같은 사람이 돌아온 거라면 확인을 눌러 주세요.\n종족과 티어가 신청 내용으로 바뀌고, 말소 상태면 풀려요.`)) return;
-      b.disabled = true;
-      try {
-        await admin.upsert('players_meta', { id: same ? origId(same) : j.game_id, ...(same ? { unhide: true } : { added: true }), hidden: false, race: j.race, tier, updated_by: auth.worker, updated_at: new Date().toISOString() });
-        await mark('approved'); reload();
-      } catch (e) { app.toast(e.message); b.disabled = false; }
+      if (!app.placement.sets.some(x => x.request_id === j.id) && !confirm(`${j.game_id} 님은 올라온 배치 경기가 없어요. 경기 없이 ${tier}(으)로 확정할까요?`)) return;
+      await admin.upsert('players_meta', { id: same ? origId(same) : j.game_id, ...(same ? { unhide: true } : { added: true }), hidden: false, race: j.race, tier, updated_by: auth.worker, updated_at: new Date().toISOString() });
+      await mark('approved', { tier }); reload();
     });
-    on('[data-jno]', async b => { if (!need() || !confirm(`${j.game_id} 님의 신청을 거절할까요?`)) return; b.disabled = true; try { await mark('rejected'); app.rerender(); } catch (e) { app.toast(e.message); b.disabled = false; } });
-    on('[data-jdel]', async b => { if (!confirm(`${j.game_id} 님의 신청 내용을 완전히 지울까요? 명단에는 영향이 없어요.`)) return; b.disabled = true; try { await admin.remove('join_requests', `id=eq.${encodeURIComponent(j.id)}`); app.rerender(); } catch (e) { app.toast(e.message); b.disabled = false; } });
+    on('[data-jno]', async () => { if (!need() || !confirm(`${j.game_id} 님의 신청을 거절할까요?`)) return; await mark('rejected'); app.rerender(); });
+    on('[data-jdel]', async () => { if (!confirm(`${j.game_id} 님의 신청 내용과 배치 경기를 완전히 지울까요? 명단에는 영향이 없어요.`)) return; await admin.remove('join_requests', `id=eq.${encodeURIComponent(j.id)}`); app.rerender(); });
+    on('[data-tdel]', async b => { if (!confirm('이 테스터를 뺄까요?')) return; await admin.remove('placement_testers', `id=eq.${encodeURIComponent(b.dataset.tdel)}`); app.rerender(); });
+    on('[data-sdel]', async b => { if (!confirm('이 세트 기록을 지울까요?')) return; await admin.remove('placement_sets', `id=eq.${encodeURIComponent(b.dataset.sdel)}`); app.rerender(); });
+    on('[data-jcopy]', async () => {
+      const sets = app.placement.sets.filter(x => x.request_id === j.id), w = sets.filter(x => x.applicant_won).length;
+      await navigator.clipboard.writeText(`[티어 배치 결과] ${j.game_id} (${RACE_KO[j.race]}) → ${j.tier}${sets.length ? `\n배치 경기 ${w}승 ${sets.length - w}패` : ''}`); app.toast('공지문을 복사했어요');
+    });
   });
   el.querySelector('#aw').onchange = e => { auth.worker = e.target.value; app.rerender(); };
   el.querySelector('#alo').onclick = () => { auth.logout(); app.toast('로그아웃했어요'); app.rerender(); };

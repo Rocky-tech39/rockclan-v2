@@ -1,4 +1,4 @@
-import { esc, C } from './util.js?v=20270101d';
+import { esc, C } from './util.js?v=20270101e';
 
 // 시즌 맵 받기 — 맵 파일은 올리지 않고, 제작·배포하는 블로그 글로 연결만 함
 // 시즌이 바뀌면 PACK과 GROUPS만 고치면 됨
