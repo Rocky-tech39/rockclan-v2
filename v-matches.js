@@ -1,7 +1,7 @@
-import { esc, fmtD, go, sign, todayKST, seasonOf } from './util.js?v=20270101b';
-import { sides } from './rating.js?v=20270101b';
-import { store } from './store.js?v=20270101b';
-import { timeAgo } from './util.js?v=20270101b';
+import { C, esc, fmtD, go, sign, todayKST, seasonOf } from './util.js?v=20270101c';
+import { sides } from './rating.js?v=20270101c';
+import { store } from './store.js?v=20270101c';
+import { timeAgo } from './util.js?v=20270101c';
 
 export function render(app, el, p) {
   const eng = app.engine(app.method, 'all');
@@ -39,7 +39,8 @@ export function render(app, el, p) {
 
   el.innerHTML = `
   <div class="head"><div><div class="eyebrow">MATCH LOG</div><h1 class="title">경기 기록</h1>
-    <div class="desc">세트마다 경기 전 승리 확률과 레이팅 변동(v2)을 함께 표시합니다</div></div>
+    <div class="desc">세트마다 경기 전 승리 확률과 레이팅 변동(v2)을 함께 표시합니다</div>
+    <div class="row" style="margin-top:12px"><a class="btn pri small" href="${esc(C.ROULETTE_URL)}" target="_blank" rel="noopener">🎯 맵 - 룰렛돌리기</a><a class="btn small" href="#/maps">⬇ 시즌 맵 받기</a></div></div>
     <div class="row"><label class="sr" for="mQ">선수·맵 검색</label><input id="mQ" class="fld" placeholder="선수 또는 맵 검색" value="${esc(p.get('q') || '')}" style="width:200px">
     <select id="mKind" class="fld" aria-label="경기 종류"><option value="">전체 경기</option><option value="pro" ${kind === 'pro' ? 'selected' : ''}>프로리그</option><option value="solo" ${kind === 'solo' ? 'selected' : ''}>개인전</option><option value="team" ${kind === 'team' ? 'selected' : ''}>팀전</option></select>
     <input id="mDate" type="date" class="fld" value="${date}" min="${days[0]}" max="${days[days.length - 1]}" aria-label="날짜"></div></div>
