@@ -7,7 +7,7 @@ export const CHANGELOG = [
     { type: 'improve', text: '화면 맨 위 "v2가 열렸어요" 안내 띠 삭제 (안내는 상단 메뉴의 v2 둘러보기에서 계속 볼 수 있음)', by: 'Rocky' },
     { type: 'new', text: '시즌 맵 받기 화면 추가: ASL 시즌23 맵 7개와 폴리포이드·네오실피드·옥타곤·라데온을 배포 블로그로 바로 연결 (상단 메뉴 맵, 모바일은 경기 기록 화면 위쪽 버튼)', by: 'Rocky' },
     { type: 'improve', text: '시즌 맵 받기: 차기 시즌 신맵 7개와 ASL 시즌21 공식맵 6개를 사이트에서 바로 크게 보고 직접 다운로드 (일반·관전용 등 파일별, 전체 묶음)', by: 'Rocky' },
-    { type: 'new', text: '경기 기록 화면 위쪽에 "맵 - 룰렛돌리기" 버튼 추가', by: 'Strive', posts: ['875f65c0-839b-462f-99bc-7e5dbaffcb3b'] },
+    { type: 'new', text: '상단 메뉴 맵 옆에 룰렛, 경기 기록 화면 위쪽에 "맵 - 룰렛돌리기" 버튼 추가', by: 'Strive', posts: ['875f65c0-839b-462f-99bc-7e5dbaffcb3b'] },
     { type: 'improve', text: '결과 제출·맵 변경에서 고를 수 있는 맵 추가: 버터, 라데온, 마스커레이드, 어센션, 마리골드, 뉴노멀, 머즐 플래시', by: 'Veeny', posts: ['af64fdb2-af2a-48d8-a646-67fb312f3211'] }
   ] },
   { date: '2026-12-30', items: [
