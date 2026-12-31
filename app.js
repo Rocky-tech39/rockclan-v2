@@ -1,19 +1,19 @@
-import { C, esc, qs, go, ls, uid, seasonOf, currentSeason, todayKST, raceLabel } from './util.js?v=20270101g';
-import { loadOfficial, normalize, submissionsToRows, isConfirmed, isFix, isReg, applyFixes } from './data.js?v=20270101g';
-import { runEngine } from './rating.js?v=20270101g';
-import { store, isDemo, auth, admin, sha256hex } from './store.js?v=20270101g';
-import * as ranking from './v-ranking.js?v=20270101g';
-import * as matches from './v-matches.js?v=20270101g';
-import * as player from './v-player.js?v=20270101g';
-import * as analysis from './v-analysis.js?v=20270101g';
-import * as submit from './v-submit.js?v=20270101g';
-import * as board from './v-board.js?v=20270101g';
-import * as guide from './v-guide.js?v=20270101g';
-import * as tour from './v-tour.js?v=20270101g';
-import * as events from './v-events.js?v=20270101g';
-import * as maps from './v-maps.js?v=20270101g';
-import * as join from './v-join.js?v=20270101g';
-import * as adminView from './v-admin.js?v=20270101g';
+import { C, esc, qs, go, ls, uid, seasonOf, currentSeason, todayKST, raceLabel } from './util.js?v=20270101h';
+import { loadOfficial, normalize, submissionsToRows, isConfirmed, isFix, isReg, applyFixes } from './data.js?v=20270101h';
+import { runEngine } from './rating.js?v=20270101h';
+import { store, isDemo, auth, admin, sha256hex } from './store.js?v=20270101h';
+import * as ranking from './v-ranking.js?v=20270101h';
+import * as matches from './v-matches.js?v=20270101h';
+import * as player from './v-player.js?v=20270101h';
+import * as analysis from './v-analysis.js?v=20270101h';
+import * as submit from './v-submit.js?v=20270101h';
+import * as board from './v-board.js?v=20270101h';
+import * as guide from './v-guide.js?v=20270101h';
+import * as tour from './v-tour.js?v=20270101h';
+import * as events from './v-events.js?v=20270101h';
+import * as maps from './v-maps.js?v=20270101h';
+import * as join from './v-join.js?v=20270101h';
+import * as adminView from './v-admin.js?v=20270101h';
 
 const VIEWS = { ranking, matches, player, analysis, submit, board, guide, tour, events, maps, join, admin: adminView };
 const $ = s => document.querySelector(s);
@@ -173,14 +173,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal
 
 function updateMeBtn() { $('#meBtn').textContent = app.me ? `내 선수: ${app.me}` : '내 선수 설정'; const na = $('#navAdmin'); if (na) na.hidden = !(auth.loggedIn || app.isAdmin()); }
 function updateBadge() {
-  const me = app.me, b = $('#inboxBadge');
-  if (!me) { b.hidden = true; const bm0 = $('#inboxBadgeM'); if (bm0) bm0.hidden = true; return; }
+  const me = app.me, bs = ['#inboxBadge', '#inboxBadgeG', '#inboxBadgeM'].map($).filter(Boolean);
+  if (!me) { bs.forEach(b => { b.hidden = true; }); return; }
   const side = (s, id) => s.team1.includes(id) ? 1 : s.team2.includes(id) ? 2 : 0;
   const n = app.subs.filter(s => s.status === 'pending' && !isConfirmed(s) && s.submitter !== me && side(s, me) && side(s, me) !== side(s, s.submitter)).length
     + app.fixes.filter(f => f.status === 'pending' && !isConfirmed(f) && f.submitter !== me && f.team1.includes(me)).length;
   const nr = app.isAdmin() ? (app.pendingRegs || []).length : 0;
-  b.textContent = n + nr; b.hidden = !(n + nr);
-  const bm = $('#inboxBadgeM'); if (bm) { bm.textContent = n + nr; bm.hidden = !(n + nr); }
+  bs.forEach(b => { b.textContent = n + nr; b.hidden = !(n + nr); });
 }
 
 async function route() {
@@ -188,6 +187,7 @@ async function route() {
   const { path, params } = qs();
   const view = VIEWS[path] || ranking;
   document.querySelectorAll('[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === (VIEWS[path] ? path : 'ranking')));
+  document.querySelectorAll('.navg').forEach(g => g.querySelector('.navb').classList.toggle('on', !!g.querySelector('a.on')));
   const el = $('#app');
   try { await view.render(app, el, params); }
   catch (e) { console.error(e); el.innerHTML = `<div class="warnbox"><b>화면을 그리다 문제가 생겼습니다.</b> ${esc(e.message)}<br><span class="small">오른쪽 아래 '의견 남기기'로 알려주시면 고칠게요.</span></div>`; }
@@ -233,7 +233,28 @@ function withExtraMaps(maps) {
   return i < 0 ? [...maps, ...add] : [...maps.slice(0, i), ...add, ...maps.slice(i)];
 }
 
+// 상단 메뉴 묶음: 마우스를 올리거나 누르면 펼침, 바깥 클릭·Esc·메뉴 선택으로 닫힘
+function initNav() {
+  const groups = [...document.querySelectorAll('.navg')];
+  const set = (g, on) => { g.classList.toggle('open', on); g.querySelector('.navb').setAttribute('aria-expanded', on); if (!on) g._pin = false; };
+  const only = g => groups.forEach(x => set(x, x === g));
+  groups.forEach(g => {
+    const b = g.querySelector('.navb');
+    g.onpointerenter = e => { if (e.pointerType !== 'mouse') return; clearTimeout(g._t); if (!g.classList.contains('open')) only(g); };
+    g.onpointerleave = e => { if (e.pointerType === 'mouse' && !g._pin) g._t = setTimeout(() => set(g, false), 160); };
+    b.onclick = () => { if (g._pin) set(g, false); else { only(g); g._pin = true; } };
+    g.addEventListener('focusout', e => { if (e.relatedTarget && !g.contains(e.relatedTarget)) set(g, false); });
+    g.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { only(null); a.blur(); }));
+  });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.navg')) only(null); });
+  document.addEventListener('keydown', e => {
+    const g = e.key === 'Escape' && groups.find(x => x.classList.contains('open'));
+    if (g) { if (g.contains(document.activeElement)) g.querySelector('.navb').focus(); set(g, false); }
+  });
+}
+
 async function init() {
+  initNav();
   updateMeBtn();
   $('#meBtn').onclick = () => app.pickMe();
   $('#fab').onclick = () => app.feedback();
