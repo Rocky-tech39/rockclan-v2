@@ -1,7 +1,7 @@
-import { C, esc, fmtD, go, sign, todayKST, seasonOf } from './util.js?v=20270101m';
-import { sides } from './rating.js?v=20270101m';
-import { store } from './store.js?v=20270101m';
-import { timeAgo } from './util.js?v=20270101m';
+import { C, esc, fmtD, go, sign, todayKST, seasonOf } from './util.js?v=20270101n';
+import { sides } from './rating.js?v=20270101n';
+import { store } from './store.js?v=20270101n';
+import { timeAgo } from './util.js?v=20270101n';
 
 export function render(app, el, p) {
   const eng = app.engine(app.method, 'all');

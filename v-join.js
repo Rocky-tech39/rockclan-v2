@@ -1,12 +1,12 @@
-import { esc, raceLabel, tierBadge, timeAgo, C } from './util.js?v=20270101m';
-import { store, applyJoin } from './store.js?v=20270101m';
+import { esc, raceLabel, tierBadge, timeAgo, C } from './util.js?v=20270101n';
+import { store, applyJoin } from './store.js?v=20270101n';
 
 // 가입과 티어 배치를 신청서 하나로 받음. 이미 명단에 있는 아이디로 내면 티어 재배치 신청으로 봄
 // 신청서 원본은 운영진 로그인으로만 읽힘. 배치가 시작되면 연락처·메모를 뺀 항목만 placement_board로 공개됨
 const KAKAO = 'https://open.kakao.com/o/g86uMcPh';
 const RACES = ['Protoss', 'Terran', 'Zerg', 'Random'];
 const TYPES = ['개인전', '팀플', '둘 다'];
-const SOURCES = ['지인 소개', '네이버 검색', '구글 검색', '네이버 카페', '카카오톡 오픈채팅', '스타크래프트 인벤', '디시인사이드', '와이고수', '에펨코리아', '블리자드 포럼', 'SOOP 방송', '유튜브', '배틀넷 채널·게임 중'];
+const SOURCES = ['지인 소개', '네이버 검색', '구글 검색', '네이버 카페', '카카오톡 오픈채팅', '디시인사이드', '와이고수', '에펨코리아', '블리자드 포럼', 'SOOP 방송', '유튜브', '배틀넷 채널·게임 중'];
 let done = null; // 방금 낸 신청 { id, re }
 
 // 명단에 있는(말소되지 않은) 클랜원인지
