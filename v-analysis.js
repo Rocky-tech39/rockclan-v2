@@ -1,5 +1,5 @@
-import { esc, pct, sign, tierBadge, raceBadge, raceLabel, TIER_COLOR, TIERS, RACE_KO, fmtD, go, expected, C, todayKST } from './util.js?v=20270101l';
-import { sides, seasonTable, soloOdds } from './rating.js?v=20270101l';
+import { esc, pct, sign, tierBadge, raceBadge, raceLabel, TIER_COLOR, TIERS, RACE_KO, fmtD, go, expected, C, todayKST } from './util.js?v=20270101m';
+import { sides, seasonTable, soloOdds } from './rating.js?v=20270101m';
 
 export function render(app, el, p) {
   const sk = p.get('season') || 'all';
@@ -15,7 +15,8 @@ export function render(app, el, p) {
   // 상대 후보: 맞대결 많은 순
   const cnt = {};
   solos.forEach(m => { if (m.p1 === a) cnt[m.p2] = (cnt[m.p2] || 0) + 1; else if (m.p2 === a) cnt[m.p1] = (cnt[m.p1] || 0) + 1; });
-  const b = b0 || Object.entries(cnt).sort((x, y) => y[1] - x[1])[0]?.[0] || ids.find(x => x !== a);
+  const opps = ids.filter(x => x !== a).sort((x, y) => (cnt[y] || 0) - (cnt[x] || 0)); // 판수가 같으면 이름순 유지
+  const b = b0 || opps[0];
 
   const h2h = solos.filter(m => (m.p1 === a && m.p2 === b) || (m.p1 === b && m.p2 === a));
   const aw = h2h.filter(m => (m.win1 ? m.p1 : m.p2) === a).length, bw = h2h.length - aw;
@@ -61,6 +62,7 @@ export function render(app, el, p) {
   const cell = p.get('cell');
 
   const opt = (sel) => ids.map(x => `<option ${x === sel ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  const optB = (opps.includes(b) ? opps : [b, ...opps]).map(x => `<option value="${esc(x)}" ${x === b ? 'selected' : ''}>${esc(x)} (${cnt[x] || 0}경기)</option>`).join('');
   const seasonOpts = `<option value="all" ${sk === 'all' ? 'selected' : ''}>통산</option>` + app.seasonsWithData().map(s => `<option value="${s.key}" ${season && s.key === season.key ? 'selected' : ''}>${esc(s.label)}</option>`).join('');
   const pa = app.players.get(a), pb = app.players.get(b);
   const curSk = app.current.key;
@@ -72,7 +74,7 @@ export function render(app, el, p) {
     <select id="aSeason" class="fld" aria-label="기간">${seasonOpts}</select></div>
   <div class="stack">
   <section class="card">
-    <div class="grid2" style="gap:12px"><label class="lbl">내 선수<select id="aA" class="fld">${opt(a)}</select></label><label class="lbl">상대 선수<select id="aB" class="fld">${opt(b)}</select></label></div>
+    <div class="grid2" style="gap:12px"><label class="lbl">내 선수<select id="aA" class="fld">${opt(a)}</select></label><label class="lbl">상대 선수 <span class="small mute">(많이 붙은 순)</span><select id="aB" class="fld">${optB}</select></label></div>
     <div class="vs">
       <div><a href="#/player?id=${encodeURIComponent(a)}" style="font:700 28px var(--num);color:var(--text)">${esc(a)}</a><div class="small mute">${tierBadge(app.tierAt(a, curSk))} · ${raceLabel(pa.race)} · ${scoreName} <b class="num">${Math.round(ra)}</b></div></div>
       <div style="text-align:center"><div class="num" style="font:700 52px var(--num);line-height:1"><span style="color:var(--acc2)">${aw}</span> <span style="color:var(--mute2)">:</span> ${bw}</div><div class="small mute">개인전 ${h2h.length}경기${h2h.length && h2h.length < 15 ? ' · <span style="color:var(--warn)">표본 적음</span>' : ''}</div></div>

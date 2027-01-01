@@ -1,6 +1,6 @@
-import { rivalStatus } from './v-events.js?v=20270101l';
-import { C, esc, pct, sign, signColor, tierBadge, raceBadge, raceLabel, formPills, sparkline, sample, go, fmtD, TIERS, TIER_COLOR, addDays, todayKST, seasonLinks } from './util.js?v=20270101l';
-import { seasonTable, proTable, sides, ALL_SEASON } from './rating.js?v=20270101l';
+import { rivalStatus } from './v-events.js?v=20270101m';
+import { C, esc, pct, sign, signColor, tierBadge, raceBadge, raceLabel, formPills, sparkline, sample, go, fmtD, TIERS, TIER_COLOR, addDays, todayKST, seasonLinks } from './util.js?v=20270101m';
+import { seasonTable, proTable, sides, ALL_SEASON } from './rating.js?v=20270101m';
 
 export function render(app, el, p) {
   setTimeout(() => fillEvStrip(el), 0);
