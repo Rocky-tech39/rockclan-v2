@@ -1,6 +1,6 @@
-import { esc, C, TIERS, timeAgo, raceLabel, RACE_KO } from './util.js?v=20270101m';
-import { store, auth, admin } from './store.js?v=20270101m';
-import { setsHtml } from './v-join.js?v=20270101m';
+import { esc, C, TIERS, timeAgo, raceLabel, RACE_KO } from './util.js?v=20270101n';
+import { store, auth, admin } from './store.js?v=20270101n';
+import { setsHtml, isMember } from './v-join.js?v=20270101n';
 
 // 운영진 전용: 공용 운영진 계정 로그인 + 클랜원 관리(추가·말소·이름·종족·티어)
 const RACES = [['Protoss', '프로토스'], ['Terran', '테란'], ['Zerg', '저그'], ['Random', '랜덤']];
@@ -12,7 +12,7 @@ function joinCard(app) {
   const row = j => {
     const open = ['pending', 'testing'].includes(j.status), ts = app.placement.testers.filter(t => t.request_id === j.id), sets = app.placement.sets.filter(x => x.request_id === j.id);
     return `<div class="join-row" data-join="${esc(j.id)}">
-    <div><b>${esc(j.game_id)}</b> ${raceLabel(j.race)} <span class="small mute">· 카톡 ${esc(j.contact)} · ${timeAgo(j.created_at)}</span>
+    <div><b>${esc(j.game_id)}</b> ${raceLabel(j.race)}${open && isMember(app, j.game_id) ? ' <span class="tag info">재배치</span>' : ''} <span class="small mute">· 카톡 ${esc(j.contact)} · ${timeAgo(j.created_at)}</span>
       <div>${esc(j.main_type)} · ${esc(j.ladder)} · ${esc(j.play_time)}</div>${j.source ? `<div class="small mute">가입 경로: ${esc(j.source)}</div>` : ''}${j.message ? `<div class="mute join-msg">${esc(j.message)}</div>` : ''}
       ${j.status === 'testing' ? `<div class="pl-part">테스터 ${ts.map(t => `<button class="chip" data-tdel="${esc(t.id)}" title="누르면 테스터에서 빼요">${esc(t.tester)} ✕</button>`).join(' ') || '<span class="mute small">아직 없어요</span>'}</div><div class="pl-part">${setsHtml(sets, true)}</div>` : ''}</div>
     <div class="row">${open
@@ -90,7 +90,7 @@ export async function render(app, el) {
       if (!need()) return;
       const tier = row.querySelector('[data-jt]').value; if (!tier) return app.toast('시작 티어를 골라 주세요');
       const same = [...ids].find(x => x.toLowerCase() === j.game_id.toLowerCase());
-      if (same && !confirm(`${same}은(는) 이미 명단에 있는 아이디예요. 같은 사람이 돌아온 거라면 확인을 눌러 주세요.\n종족과 티어가 신청 내용으로 바뀌고, 말소 상태면 풀려요.`)) return;
+      if (same && !confirm(`${same}은(는) 이미 명단에 있는 아이디예요. 재배치를 신청했거나 같은 사람이 돌아온 거라면 확인을 눌러 주세요.\n종족과 티어가 신청 내용으로 바뀌고, 말소 상태면 풀려요.`)) return;
       if (!app.placement.sets.some(x => x.request_id === j.id) && !confirm(`${j.game_id} 님은 올라온 배치 경기가 없어요. 경기 없이 ${tier}(으)로 확정할까요?`)) return;
       await admin.upsert('players_meta', { id: same ? origId(same) : j.game_id, ...(same ? { unhide: true } : { added: true }), hidden: false, race: j.race, tier, updated_by: auth.worker, updated_at: new Date().toISOString() });
       await mark('approved', { tier }); reload();
