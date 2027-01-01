@@ -3,6 +3,7 @@
 // posts: 반영한 의견 게시판 글 id → 게시판에서 해당 글에 "반영완료" 표시
 export const CHANGELOG = [
   { date: '2027-01-01', items: [
+    { type: 'improve', text: '첫 화면이 더 빨리 뜨도록 개선: 경기 기록을 차례로 나눠 받던 것을 한꺼번에 받음', by: 'Rocky' },
     { type: 'improve', text: '가입과 티어 배치를 신청서 하나로: 신청을 한 번만 내면 배치까지 이어짐. 이미 클랜원인 아이디로 내면 티어 재배치 신청으로 접수. 가입 경로는 목록에서 고르고, 없으면 기타에 직접 입력', by: 'Rocky' },
     { type: 'improve', text: '전력 분석: 상대 선수 목록을 내 선수와 개인전을 많이 한 순으로 정렬하고 이름 옆에 경기 수 표시. 내 선수나 기간을 바꾸면 순서도 함께 바뀜', by: 'Rocky' },
     { type: 'new', text: '2026 4Q 승급 반영: Rocky Silver → Gold, Neymar·Nangman Gold → Diamond. 2027 1Q부터 새 티어로 계산하고, 지난 시즌 기록과 점수는 당시 티어 그대로', by: 'Rocky' },

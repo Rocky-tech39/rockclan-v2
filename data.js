@@ -1,4 +1,4 @@
-import { C } from './util.js?v=20270101n';
+import { C } from './util.js?v=20270101o';
 
 async function rest(path) {
   const res = await fetch(`${C.READ_URL}/rest/v1/${path}`, {
@@ -8,19 +8,25 @@ async function rest(path) {
   return res.json();
 }
 
+// 경기 기록은 한 번에 1,000건까지만 받을 수 있어 여러 쪽으로 나눠 받음
+const PAGE = 1000, FIRST_PAGES = 6;
+const MATCH_COLS = 'id,match_date,seq,map,player1,player2,winner,team1,team2,winner_arr,score';
+const matchPage = i => rest(`matches?select=${MATCH_COLS}&order=match_date.asc,seq.asc&offset=${i * PAGE}&limit=${PAGE}`);
+
+// 앞쪽 FIRST_PAGES쪽은 동시에 받고, 그보다 많으면 이어서 받음
+async function loadMatches() {
+  const pages = await Promise.all(Array.from({ length: FIRST_PAGES }, (_, i) => matchPage(i)));
+  while (pages[pages.length - 1].length === PAGE) pages.push(await matchPage(pages.length));
+  return pages.flat();
+}
+
 export async function loadOfficial() {
-  const [players, snaps, maps] = await Promise.all([
+  const [players, snaps, maps, rows] = await Promise.all([
     rest('players?select=*'),
     rest('player_seasons?select=*').catch(() => []),
-    rest('season_maps?select=*&order=sort_order').catch(() => [])
+    rest('season_maps?select=*&order=sort_order').catch(() => []),
+    loadMatches()
   ]);
-  let rows = [], from = 0;
-  for (;;) {
-    const page = await rest(`matches?select=*&order=match_date.asc,seq.asc&offset=${from}&limit=1000`);
-    rows = rows.concat(page);
-    if (page.length < 1000) break;
-    from += 1000;
-  }
   return { players, snaps, maps, rows };
 }
 
