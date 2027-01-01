@@ -1,6 +1,6 @@
-import { esc, C, TIERS, timeAgo, raceLabel, RACE_KO } from './util.js?v=20270101n';
-import { store, auth, admin } from './store.js?v=20270101n';
-import { setsHtml, isMember } from './v-join.js?v=20270101n';
+import { esc, C, TIERS, timeAgo, raceLabel, RACE_KO } from './util.js?v=20270101o';
+import { store, auth, admin } from './store.js?v=20270101o';
+import { setsHtml, isMember } from './v-join.js?v=20270101o';
 
 // 운영진 전용: 공용 운영진 계정 로그인 + 클랜원 관리(추가·말소·이름·종족·티어)
 const RACES = [['Protoss', '프로토스'], ['Terran', '테란'], ['Zerg', '저그'], ['Random', '랜덤']];

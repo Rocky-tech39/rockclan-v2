@@ -1,5 +1,5 @@
-import { esc, raceLabel, tierBadge, timeAgo, C } from './util.js?v=20270101n';
-import { store, applyJoin } from './store.js?v=20270101n';
+import { esc, raceLabel, tierBadge, timeAgo, C } from './util.js?v=20270101o';
+import { store, applyJoin } from './store.js?v=20270101o';
 
 // 가입과 티어 배치를 신청서 하나로 받음. 이미 명단에 있는 아이디로 내면 티어 재배치 신청으로 봄
 // 신청서 원본은 운영진 로그인으로만 읽힘. 배치가 시작되면 연락처·메모를 뺀 항목만 placement_board로 공개됨
