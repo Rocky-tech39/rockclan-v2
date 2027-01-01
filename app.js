@@ -1,19 +1,19 @@
-import { C, esc, qs, go, ls, uid, seasonOf, currentSeason, todayKST, raceLabel } from './util.js?v=20270101k';
-import { loadOfficial, normalize, submissionsToRows, isConfirmed, isFix, isReg, applyFixes } from './data.js?v=20270101k';
-import { runEngine } from './rating.js?v=20270101k';
-import { store, isDemo, auth, admin, sha256hex } from './store.js?v=20270101k';
-import * as ranking from './v-ranking.js?v=20270101k';
-import * as matches from './v-matches.js?v=20270101k';
-import * as player from './v-player.js?v=20270101k';
-import * as analysis from './v-analysis.js?v=20270101k';
-import * as submit from './v-submit.js?v=20270101k';
-import * as board from './v-board.js?v=20270101k';
-import * as guide from './v-guide.js?v=20270101k';
-import * as tour from './v-tour.js?v=20270101k';
-import * as events from './v-events.js?v=20270101k';
-import * as maps from './v-maps.js?v=20270101k';
-import * as join from './v-join.js?v=20270101k';
-import * as adminView from './v-admin.js?v=20270101k';
+import { C, esc, qs, go, ls, uid, seasonOf, currentSeason, todayKST, raceLabel } from './util.js?v=20270101l';
+import { loadOfficial, normalize, submissionsToRows, isConfirmed, isFix, isReg, applyFixes } from './data.js?v=20270101l';
+import { runEngine } from './rating.js?v=20270101l';
+import { store, isDemo, auth, admin, sha256hex } from './store.js?v=20270101l';
+import * as ranking from './v-ranking.js?v=20270101l';
+import * as matches from './v-matches.js?v=20270101l';
+import * as player from './v-player.js?v=20270101l';
+import * as analysis from './v-analysis.js?v=20270101l';
+import * as submit from './v-submit.js?v=20270101l';
+import * as board from './v-board.js?v=20270101l';
+import * as guide from './v-guide.js?v=20270101l';
+import * as tour from './v-tour.js?v=20270101l';
+import * as events from './v-events.js?v=20270101l';
+import * as maps from './v-maps.js?v=20270101l';
+import * as join from './v-join.js?v=20270101l';
+import * as adminView from './v-admin.js?v=20270101l';
 
 const VIEWS = { ranking, matches, player, analysis, submit, board, guide, tour, events, maps, join, admin: adminView };
 const $ = s => document.querySelector(s);
@@ -225,6 +225,17 @@ function applyMeta(off, meta) {
   }
 }
 
+// 승급(config PROMOTIONS): 현재 티어를 올리고, 승급 전 시즌은 이전 티어로 고정
+function applyPromotions() {
+  for (const g of C.PROMOTIONS || []) {
+    const id = app.rename[g.id] || g.id, p = app.players.get(id);
+    if (!p) continue;
+    C.SEASONS.filter(s => s.end < g.date).forEach(s => { (app.snaps[s.key] ||= {})[id] ||= g.from; });
+    const m = app.meta.find(x => (app.rename[x.id] || x.id) === id);
+    if (!(m && m.tier && new Date(m.updated_at) >= new Date(g.date + 'T00:00:00+09:00'))) p.tier = g.to;
+  }
+}
+
 // 공식 맵 목록에 config의 추가 맵을 끼워 넣기 (개인전 맵 뒤, 에결·팀전 맵 앞)
 function withExtraMaps(maps) {
   const add = (C.EXTRA_MAPS || []).filter(n => !maps.some(m => m.map_name === n)).map(n => ({ map_name: n }));
@@ -266,6 +277,7 @@ async function init() {
     off.snaps.forEach(r => { (app.snaps[r.season_key] ||= {})[r.player_id] = r.tier; });
     app.maps = withExtraMaps(off.maps); app.rows = off.rows; app.allSubs = subs;
     app.rebuild();
+    applyPromotions();
     $('#modeNote').textContent = `공식 경기 ${off.rows.length.toLocaleString()}건 · 마지막 경기 ${off.rows.length ? off.rows[off.rows.length - 1].match_date : '-'} · 오늘 ${todayKST()}`;
   } catch (e) {
     $('#app').innerHTML = `<div class="warnbox"><b>경기 기록을 불러오지 못했습니다.</b> ${esc(e.message)} <button class="btn" onclick="location.reload()">다시 시도</button></div>`;

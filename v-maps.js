@@ -1,4 +1,4 @@
-import { esc, C } from './util.js?v=20270101k';
+import { esc, C } from './util.js?v=20270101l';
 
 // 시즌 맵 — 차기 시즌 신맵(maps/next/)과 ASL 시즌21 공식맵(maps/asl21/)은 사이트에서 바로 보고 받기, 파일이 없는 맵은 배포 블로그로 연결
 // 새 묶음이 나오면 maps/next/ 파일과 PACK·NEXT만 바꾸면 됨. 다운로드 이름은 배포된 원래 파일 이름 그대로.
