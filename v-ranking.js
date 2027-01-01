@@ -1,6 +1,6 @@
-import { rivalStatus } from './v-events.js?v=20270101i';
-import { C, esc, pct, sign, signColor, tierBadge, raceBadge, raceLabel, formPills, sparkline, sample, go, fmtD, TIERS, TIER_COLOR, addDays, todayKST, seasonLinks } from './util.js?v=20270101i';
-import { seasonTable, proTable, sides, ALL_SEASON } from './rating.js?v=20270101i';
+import { rivalStatus } from './v-events.js?v=20270101k';
+import { C, esc, pct, sign, signColor, tierBadge, raceBadge, raceLabel, formPills, sparkline, sample, go, fmtD, TIERS, TIER_COLOR, addDays, todayKST, seasonLinks } from './util.js?v=20270101k';
+import { seasonTable, proTable, sides, ALL_SEASON } from './rating.js?v=20270101k';
 
 export function render(app, el, p) {
   setTimeout(() => fillEvStrip(el), 0);
@@ -36,7 +36,7 @@ export function render(app, el, p) {
       <div class="tbl" style="margin-top:-1px;border-top-left-radius:0;border-top-right-radius:0">
         <div class="rk hd"><div>순위</div><div class="c-chg"></div><div>선수</div><div class="c-tier">티어</div><div class="r">득실</div><div class="r c-rec">매치</div><div class="r c-wr">승률</div><div class="c-form">최근 5매치</div><div class="c-spark"></div></div>
         ${rows.map((r, i) => `<div class="rk ${r.id === app.me ? 'me' : ''}"><div class="num">${i + 1}</div><div class="c-chg"></div>
-          <div class="name">${raceBadge(r.race)}<div><a href="#/player?id=${encodeURIComponent(r.id)}">${esc(r.id)}</a><small>${r.games}매치</small></div></div>
+          <div class="name">${raceBadge(r.race)}<div><a href="#/player?id=${encodeURIComponent(r.id)}">${esc(r.id)}</a><small><span class="m-rec"><b>${r.w}승 ${r.l}패</b> ${pct(r.w, r.games)}% · </span>${r.games}매치</small></div></div>
           <div class="c-tier">${tierBadge(r.tier)}</div><div class="rating"><b style="color:${signColor(r.diff)}">${sign(r.diff)}</b></div>
           <div class="r num c-rec">${r.w}-${r.l}</div><div class="r num c-wr">${pct(r.w, r.games)}%</div><div class="c-form">${formPills(r.form)}</div><div class="c-spark"></div></div>`).join('') || '<div class="empty">이 시즌 프로리그 기록이 없습니다</div>'}
       </div>`;
