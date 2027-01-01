@@ -1,5 +1,5 @@
-import { esc, pct, sign, tierBadge, raceBadge, raceLabel, TIER_COLOR, TIERS, RACE_KO, fmtD, go, expected, C, todayKST } from './util.js?v=20270101i';
-import { sides, seasonTable, soloOdds } from './rating.js?v=20270101i';
+import { esc, pct, sign, tierBadge, raceBadge, raceLabel, TIER_COLOR, TIERS, RACE_KO, fmtD, go, expected, C, todayKST } from './util.js?v=20270101k';
+import { sides, seasonTable, soloOdds } from './rating.js?v=20270101k';
 
 export function render(app, el, p) {
   const sk = p.get('season') || 'all';
