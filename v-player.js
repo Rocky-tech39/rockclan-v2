@@ -1,5 +1,5 @@
-import { esc, pct, sign, signColor, tierBadge, raceBadge, raceLabel, TIER_COLOR, RACE_KO, fmtD, go, expected, formPills, todayKST, C, TIERS , seasonLinks } from './util.js?v=20270101k';
-import { seasonTable, sides, soloOdds } from './rating.js?v=20270101k';
+import { esc, pct, sign, signColor, tierBadge, raceBadge, raceLabel, TIER_COLOR, RACE_KO, fmtD, go, expected, formPills, todayKST, C, TIERS , seasonLinks } from './util.js?v=20270101l';
+import { seasonTable, sides, soloOdds } from './rating.js?v=20270101l';
 
 // 라이벌 끝장전 (rock-summer-league/rival.html, 같은 쓰기 DB의 rival_matches)
 const RIVAL_PAGE = 'https://rocky-tech39.github.io/rock-summer-league/rival.html';
@@ -37,7 +37,7 @@ export function render(app, el, p) {
   const set = (k, v) => { const o = Object.fromEntries(p); o.id = id; o[k] = v; go('player', o); };
   const eng = app.engine(app.method, 'all');
   const meta = app.players.get(id);
-  const tier = app.tierAt(id, season.key);
+  const tier = app.tierAt(id, season.key), nowTier = app.tierAt(id, app.current.key); // 시즌 기록은 그 시즌 티어, 이름 옆은 현재 티어
   const refDate = season.key === app.current.key ? todayKST() : season.end;
   const table = seasonTable(app.matches, eng, season, app, refDate);
   const me = table.find(r => r.id === id);
@@ -82,8 +82,8 @@ export function render(app, el, p) {
   <div class="stack">
   <section class="card ph">
     <div class="row" style="gap:18px;flex-wrap:nowrap">
-      <div class="avatar" style="border-color:${TIER_COLOR[tier]}">${raceBadge(meta.race, 'lg')}</div>
-      <div><div class="row"><h1 class="title" style="font-size:30px">${esc(id)}</h1>${tierBadge(tier)}<span class="mute small">${raceLabel(meta.race)}</span></div>
+      <div class="avatar" style="border-color:${TIER_COLOR[nowTier]}">${raceBadge(meta.race, 'lg')}</div>
+      <div><div class="row"><h1 class="title" style="font-size:30px">${esc(id)}</h1>${tierBadge(nowTier)}${nowTier !== tier ? `<span class="mute small">${esc(season.label)}에는 ${esc(tier)}</span>` : ''}<span class="mute small">${raceLabel(meta.race)}</span></div>
       <div class="row" style="margin-top:6px">${me && me.bestSoloStreak >= 3 ? `<span class="tag acc">시즌 최장 ${me.bestSoloStreak}연승</span>` : ''}${me && me.streak >= 2 ? `<span class="tag info">현재 ${me.streak}연승</span>` : ''}${me && me.streak <= -3 ? `<span class="tag mute">${-me.streak}연패 중</span>` : ''}${me && !me.eligible ? '<span class="tag mute">배치중</span>' : ''}</div></div>
     </div>
     ${me ? `<div class="kv">
@@ -165,7 +165,7 @@ function picker(app, el, p) {
   const rows = new Map(seasonTable(app.matches, eng, season, app, refDate).map(r => [r.id, r]));
   const list = [...app.players.values()].filter(x => !C.HIDE_IDS.includes(x.id)).map(x => {
     const r = rows.get(x.id);
-    return { id: x.id, isNew: x.isNew, race: x.race, tier: app.tierAt(x.id, season.key), row: r, rating: r ? r.r : null };
+    return { id: x.id, isNew: x.isNew, race: x.race, tier: app.tierAt(x.id, p.get('season') ? season.key : app.current.key), row: r, rating: r ? r.r : null };
   });
   const groups = TIERS.slice().reverse().map(t => [t, list.filter(x => x.tier === t)
     .sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || a.id.localeCompare(b.id))]).filter(([, xs]) => xs.length);

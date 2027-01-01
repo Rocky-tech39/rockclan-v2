@@ -15,6 +15,13 @@ window.RC_CONFIG = {
     { key: '2026Q4', label: '2026 4Q',   start: '2026-10-01', end: '2026-12-31' },
     { key: '2027Q1', label: '2027 1Q',   start: '2027-01-01', end: '2027-03-31' }
   ],
+  // 승급: date부터 새 티어. 그 전에 끝난 시즌은 이전 티어로 남겨 지난 기록·점수가 바뀌지 않음
+  // 운영진 메뉴에서 date 이후에 티어를 저장하면 그 값이 우선
+  PROMOTIONS: [
+    { date: '2027-01-01', id: 'Rocky', from: 'Silver', to: 'Gold' },
+    { date: '2027-01-01', id: 'Neymar', from: 'Gold', to: 'Diamond' },
+    { date: '2027-01-01', id: 'Nangman', from: 'Gold', to: 'Diamond' }
+  ],
   // 공식 맵 목록(season_maps)에 더해 결과 제출·맵 변경에서 고를 수 있는 맵 — 에결·팀전 맵 앞에 들어감
   EXTRA_MAPS: ['버터', '마스커레이드', '어센션', '마리골드', '뉴노멀', '머즐 플래시', '라데온'], // 2027 시즌 추가 (Veeny·Rocky 요청)
   // 프로리그 맵 룰렛 (Strive 제작)
