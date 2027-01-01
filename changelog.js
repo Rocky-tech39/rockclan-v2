@@ -3,6 +3,7 @@
 // posts: 반영한 의견 게시판 글 id → 게시판에서 해당 글에 "반영완료" 표시
 export const CHANGELOG = [
   { date: '2027-01-01', items: [
+    { type: 'improve', text: '전력 분석: 상대 선수 목록을 내 선수와 개인전을 많이 한 순으로 정렬하고 이름 옆에 경기 수 표시. 내 선수나 기간을 바꾸면 순서도 함께 바뀜', by: 'Rocky' },
     { type: 'new', text: '2026 4Q 승급 반영: Rocky Silver → Gold, Neymar·Nangman Gold → Diamond. 2027 1Q부터 새 티어로 계산하고, 지난 시즌 기록과 점수는 당시 티어 그대로', by: 'Rocky' },
     { type: 'improve', text: '랭킹 프로리그 탭: 휴대폰에서도 선수 이름 아래에 총 승패와 승률 표시 (예: 17승 5패 77% · 22매치)', by: 'Pang', posts: ['55ff01ef-4a2b-4871-ab27-82e798ade664'] },
     { type: 'improve', text: '상단 메뉴 정리: 경기(경기 기록·결과 확인·전력 분석), 커뮤니티(의견 게시판·레이팅 안내)로 묶음. 맵과 룰렛은 상단에서 바로 열기. 가입 신청은 결과 제출 옆 버튼으로 옮기고 v2 둘러보기는 메뉴에서 제외', by: 'Rocky' },
