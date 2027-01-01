@@ -6,6 +6,7 @@ import { store, applyJoin } from './store.js?v=20270101m';
 const KAKAO = 'https://open.kakao.com/o/g86uMcPh';
 const RACES = ['Protoss', 'Terran', 'Zerg', 'Random'];
 const TYPES = ['개인전', '팀플', '둘 다'];
+const SOURCES = ['지인 소개', '네이버 검색', '구글 검색', '네이버 카페', '카카오톡 오픈채팅', '스타크래프트 인벤', '디시인사이드', '와이고수', '에펨코리아', '블리자드 포럼', 'SOOP 방송', '유튜브', '배틀넷 채널·게임 중'];
 let done = null; // 방금 낸 신청 { id, re }
 
 // 명단에 있는(말소되지 않은) 클랜원인지
@@ -38,7 +39,8 @@ function form(app, el) {
     <label class="lbl">최고 래더 점수나 경력<input class="fld" id="jLadder" maxlength="100" autocomplete="off" placeholder="예: 래더 1600점, 또는 10년 쉬고 복귀"></label>
     <label class="lbl">접속하는 시간<input class="fld" id="jTime" maxlength="100" autocomplete="off" placeholder="예: 평일 저녁 9시 이후, 주말 오후"></label>
     <label class="lbl">오픈카톡 닉네임<input class="fld" id="jContact" maxlength="40" autocomplete="off" placeholder="오픈카톡에서 쓸 이름"></label>
-    <label class="lbl">어디서 보고 오셨나요? (선택)<input class="fld" id="jSource" maxlength="100" autocomplete="off"></label>
+    <label class="lbl">어떤 경로로 오셨나요? (선택)<select class="fld" id="jSource"><option value="">골라 주세요</option>${SOURCES.map(x => `<option>${x}</option>`).join('')}<option value="기타">기타 (직접 입력)</option></select></label>
+    <label class="lbl" id="jEtcBox" hidden>기타 경로<input class="fld" id="jEtc" maxlength="90" autocomplete="off" placeholder="어디서 알게 되셨는지 적어 주세요"></label>
     <label class="lbl">목표나 하고 싶은 말 (선택)<textarea class="fld" id="jMsg" maxlength="500"></textarea></label>
     <div class="join-hp" aria-hidden="true"><label>비워 두세요<input id="jHp" tabindex="-1" autocomplete="off"></label></div>
     <div class="down small" id="jErr" role="alert"></div>
@@ -52,9 +54,10 @@ function form(app, el) {
     el.querySelectorAll(`[data-${k}]`).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
   });
   $('#jId').oninput = () => { $('#jRe').hidden = !isMember(app, val('#jId')); };
+  $('#jSource').onchange = e => { const etc = e.target.value === '기타'; $('#jEtcBox').hidden = !etc; if (etc) $('#jEtc').focus(); };
   $('#jf').onsubmit = async e => {
     e.preventDefault();
-    const row = { game_id: val('#jId'), race: pick.race, main_type: pick.type, ladder: val('#jLadder'), play_time: val('#jTime'), contact: val('#jContact'), source: val('#jSource'), message: val('#jMsg') };
+    const row = { game_id: val('#jId'), race: pick.race, main_type: pick.type, ladder: val('#jLadder'), play_time: val('#jTime'), contact: val('#jContact'), source: val('#jSource') === '기타' ? `기타: ${val('#jEtc')}` : val('#jSource'), message: val('#jMsg') };
     const fail = (msg, sel) => { $('#jErr').textContent = msg; if (sel) $(sel).focus(); };
     if (row.game_id.length < 2 || /[\s,]/.test(row.game_id)) return fail('배틀넷 아이디를 띄어쓰기 없이 2자 이상 적어 주세요', '#jId');
     if (!row.race) return fail('종족을 골라 주세요', '[data-race]');
@@ -62,6 +65,7 @@ function form(app, el) {
     if (!row.ladder) return fail('래더 점수나 경력을 적어 주세요. 처음이면 "입문"이라고 적으면 돼요', '#jLadder');
     if (!row.play_time) return fail('테스터와 시간을 맞출 수 있게 접속하는 시간을 적어 주세요', '#jTime');
     if (!row.contact) return fail('운영진이 찾을 수 있게 오픈카톡 닉네임을 적어 주세요', '#jContact');
+    if (row.source === '기타: ') return fail('기타 경로를 적어 주세요', '#jEtc');
     fail('');
     if ($('#jHp').value) return; // 자동 입력 봇
     const b = $('#jGo'); b.disabled = true; b.textContent = '보내는 중…';
