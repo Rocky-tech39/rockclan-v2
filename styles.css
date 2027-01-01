@@ -462,7 +462,7 @@ a.newtile:hover{border-color:var(--acc);box-shadow:0 4px 14px rgba(47,91,234,.12
 .mapbig{display:block;width:100%;max-height:62vh;object-fit:contain;background:#10141c;border-radius:10px;margin:10px 0}
 @media(max-width:980px){.mapbody{padding:10px}}
 /* 상단 메뉴 묶음 */
-.nav>a,.navb{padding:9px 12px;font-size:15px}
+.nav>a,.navb{padding:9px 9px;font-size:15px}
 .navg{position:relative}
 .brand{flex:none}.top-right{min-width:0}.top-right>a{flex:none}.me-btn{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .navb{display:flex;align-items:center;gap:4px;border:0;background:none;color:var(--text2);font-weight:500;line-height:1.5;border-radius:8px;white-space:nowrap;cursor:pointer}
@@ -480,4 +480,4 @@ a.newtile:hover{border-color:var(--acc);box-shadow:0 4px 14px rgba(47,91,234,.12
 .join-btn:hover,.join-btn.on{background:var(--accbg)}
 @media(prefers-reduced-motion:reduce){.chev{transition:none}}
 @media(max-width:980px){.adm-btn,.join-btn{display:none}}
-@media(min-width:981px) and (max-width:1200px){.top-in{gap:10px}.beta{display:none}.brand{font-size:16px}.nav{gap:0}.nav>a,.navb{padding:9px 7px;font-size:14px}.join-btn,.cta{padding:9px 10px;font-size:13px}.me-btn{padding:8px 9px}}
+@media(min-width:981px) and (max-width:1200px){.top-in{gap:10px}.beta{display:none}.brand{font-size:16px}.nav{gap:0}.nav>a,.navb{padding:9px 5px;font-size:14px}.join-btn,.cta{padding:9px 10px;font-size:13px}.me-btn{padding:8px 9px}}
